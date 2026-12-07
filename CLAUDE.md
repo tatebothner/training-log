@@ -19,13 +19,14 @@ Act as a professional trainer when making product decisions. The app is used mid
 - **Never break saved data.** Workouts live only in IndexedDB on the phone. New fields must be optional, and old records must still open. Keep record `id`s stable and set `updatedAt` through `touch()`.
 - Plan and log are separate: editing a planned day never changes a logged workout.
 - Escape everything typed or imported with `esc()` before it goes into HTML.
+- Write in American English: in the app, docs, comments and commit messages (color, meters, gray). Keep fixed names such as `aria-labelledby` as they are.
 - Weights are stored in kg. `lb: true` on an exercise only changes display, entry and step size.
 - Must work in iPhone Safari home screen mode: no vibration API, sound only after a tap, inputs at least 16px.
 
 ## Files
 
 - `app.js`: storage, formatting, screens (`screens`), button actions (`acts`), import and export
-- `styles.css`: plate colours mark session types (red lower A, blue upper A, yellow runs, green lower B, steel upper B)
+- `styles.css`: plate colors mark session types (red lower A, blue upper A, yellow runs, green lower B, purple upper B, steel for anything else)
 - `data/exercises.json`: 259 standardized exercises. `group` drives swap suggestions, `aka` drives search
 - `sw.js`: offline copy of the app
 

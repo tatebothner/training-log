@@ -3,18 +3,18 @@
 @font-face{font-family:Barlow;font-weight:600;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Semi";font-weight:600;src:url(fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2")}
 
-/* Plate colours mark the kind of session: red lower A, blue upper A, yellow runs, green lower B, steel upper B */
+/* Plate colors mark the kind of session: red lower A, blue upper A, yellow runs, green lower B, purple upper B, steel for anything else */
 :root{
   color-scheme:light dark;
   --floor:#E9EDF0;--chalk:#FFFFFF;--ink:#1B2733;--muted:#546373;--line:#CBD4DB;--sunk:#DDE3E8;
-  --red:#C92A35;--blue:#1F5FAE;--yellow:#F2B90F;--green:#1E7F4F;--steel:#5B6B7A;
+  --red:#C92A35;--blue:#1F5FAE;--yellow:#F2B90F;--green:#1E7F4F;--purple:#6B4FBB;--steel:#5B6B7A;
   --tabs:58px;--safe:env(safe-area-inset-bottom,0px);
   --plate:var(--steel);--on:#fff;
 }
 @media(prefers-color-scheme:dark){:root{
   --floor:#1B2733;--chalk:#263442;--ink:#F0F3F5;--muted:#A9B7C3;--line:#3B4B5A;--sunk:#14202B;
-  --red:#E04A54;--blue:#4C8BD9;--yellow:#F5C53A;--green:#35A36B;--steel:#8497A8}}
-.k-lower{--plate:var(--red)}.k-upper{--plate:var(--blue)}.k-run{--plate:var(--yellow);--on:#1B2733}.k-lower2{--plate:var(--green)}.k-upper2,.k-other{--plate:var(--steel)}.k-rest{--plate:var(--line);--on:var(--ink)}
+  --red:#E04A54;--blue:#4C8BD9;--yellow:#F5C53A;--green:#35A36B;--purple:#9B82E0;--steel:#8497A8}}
+.k-lower{--plate:var(--red)}.k-upper{--plate:var(--blue)}.k-run{--plate:var(--yellow);--on:#1B2733}.k-lower2{--plate:var(--green)}.k-upper2{--plate:var(--purple)}.k-other{--plate:var(--steel)}.k-rest{--plate:var(--line);--on:var(--ink)}
 
 *{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%}
@@ -106,7 +106,7 @@ h1{font-size:34px;letter-spacing:-.01em}h2{font-size:22px}h3{font-size:19px;line
 .field{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:transparent;font-size:17px}
 textarea.field{resize:vertical;min-height:80px}
 .timer{font-size:26px;min-width:84px}.timer small{display:block;font:400 14px/1.1 Barlow,sans-serif;color:var(--muted)}
-/* Rest countdown: a plate-coloured line that shrinks, then fills when it's time to go */
+/* Rest countdown: a line in the plate color that shrinks, then fills when it's time to go */
 .logging #bar .in{flex-wrap:wrap}
 .resting{position:relative;flex:1 0 100%;display:flex;align-items:center;gap:8px;padding:0 0 10px}
 .resting .left{font-size:38px;min-width:92px}.resting #restmsg{flex:1;color:var(--muted)}

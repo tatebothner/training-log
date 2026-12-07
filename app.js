@@ -377,7 +377,7 @@ function editor(i, x, n) {
   let h = '<div class="edit">';
   if (weighted(i)) h += step('w', (i.lb ? 'lb' : 'kg') + (i.two ? ' each' : ''), show(x.w, i.lb));
   if (i.unit === 'time') h += step('mm', 'Min', x.v == null ? null : Math.floor(x.v / 60)) + step('ss', 'Sec', x.v == null ? null : Math.round(x.v % 60));
-  else h += step('v', { reps: 'Reps', s: 'Seconds', m: 'Metres', lap: 'Laps', min: 'Minutes', cm: 'cm' }[i.unit] || 'Reps', x.v);
+  else h += step('v', { reps: 'Reps', s: 'Seconds', m: 'Meters', lap: 'Laps', min: 'Minutes', cm: 'cm' }[i.unit] || 'Reps', x.v);
   return h + `</div>`;
 }
 const num = t => { const n = parseFloat(String(t).replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
