@@ -1,0 +1,572 @@
+'use strict';
+/* Training Log: a private, offline workout log. No server, no accounts, no third-party code.
+   Planned workouts (plan) and completed workouts (sessions) are separate records, so editing one never changes the other.
+   Every record has a stable id and updatedAt, so sync can be added later without changing the data. */
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const CHECK = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5"/></svg>';
+
+/* ---------- Dates ---------- */
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => iso(new Date());
+const day = s => new Date(s + 'T12:00:00');
+const fmt = (s, o) => day(s).toLocaleDateString('en-US', o);
+const short = s => fmt(s, { month: 'short', day: 'numeric' }) + (s.slice(0, 4) !== today().slice(0, 4) && s < today() ? ', ' + s.slice(0, 4) : '');
+const weekday = s => fmt(s, { weekday: 'long' });
+const plusDays = (s, n) => { const d = day(s); d.setDate(d.getDate() + n); return iso(d); };
+const relative = s => s === today() ? 'today' : s === plusDays(today(), 1) ? 'tomorrow' : weekday(s) + ', ' + short(s);
+
+/* ---------- Storage (IndexedDB, on this device only) ---------- */
+const db = {
+  h: null, plan: {}, sessions: {}, exercises: {}, meta: {},
+  open() {
+    return new Promise((ok, no) => {
+      const r = indexedDB.open('training-log', 1);
+      r.onupgradeneeded = () => ['plan', 'sessions', 'exercises', 'meta'].forEach(s => r.result.createObjectStore(s, { keyPath: 'id' }));
+      r.onsuccess = () => { db.h = r.result; ok(); };
+      r.onerror = () => no(r.error);
+    });
+  },
+  async load() {
+    for (const s of ['plan', 'sessions', 'exercises', 'meta'])
+      await new Promise((ok, no) => {
+        const r = db.h.transaction(s).objectStore(s).getAll();
+        r.onsuccess = () => { for (const x of r.result) db[s][x.id] = x; ok(); };
+        r.onerror = () => no(r.error);
+      });
+  },
+  put(store, recs) {
+    const list = [].concat(recs);
+    for (const x of list) db[store][x.id] = x;
+    return new Promise((ok, no) => {
+      const t = db.h.transaction(store, 'readwrite');
+      for (const x of list) t.objectStore(store).put(clone(x));
+      t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error);
+    }).catch(e => { toast('Not saved. Your phone may be out of storage.'); throw e; });
+  }
+};
+const touch = x => { x.updatedAt = new Date().toISOString(); return x; };
+const saveSession = s => db.put('sessions', touch(s));
+const savePlan = p => db.put('plan', touch(p));
+const setMeta = (id, value) => db.put('meta', { id, value });
+const meta = id => db.meta[id]?.value;
+
+/* ---------- Exercises ---------- */
+let library = {};
+const exercise = id => db.exercises[id] || library[id] || { id, name: id, cat: 'Other', group: '', unit: 'reps', side: '', aka: [], cue: '' };
+const allExercises = () => Object.values({ ...library, ...db.exercises }).sort((a, b) => a.name.localeCompare(b.name));
+const matches = (e, q) => q.toLowerCase().split(/\s+/).every(w => (e.name + ' ' + e.aka.join(' ') + ' ' + e.cat + ' ' + (e.gear || '')).toLowerCase().includes(w));
+
+/* Warm-up and cool-down runs read better by their job than as "Easy run". */
+const label = i => (i.unit === 'min' && /^(Warm-up|Cool-down)/.exec(i.note || '')?.[0]) || exercise(i.ex).name;
+
+/* ---------- Formatting sets ---------- */
+const clock = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+const amount = (v, unit) => v == null ? (unit === 'reps' ? 'max' : 'best') : unit === 'time' ? clock(v) : unit === 'reps' ? '' + v : unit === 'lap' ? v + (v === 1 ? ' lap' : ' laps') : v + ' ' + unit;
+/* Weights are always stored in kg. An exercise with lb: true is shown, entered and stepped in pounds. */
+const LB = 2.20462262, round = (n, d) => Math.round(n * 10 ** d) / 10 ** d;
+const show = (w, lb) => w == null ? null : lb ? round(w * LB, 1) : round(w, 2);
+const toKg = (n, lb) => n == null ? null : lb ? round(n / LB, 3) : n;
+/* Nearest weight you can actually load with that kind of plate. */
+const snap = (w, lb) => { const n = lb ? w * LB : w, s = lb ? (n < 10 ? 2.5 : 5) : (n < 20 ? 0.5 : 2.5); return toKg(Math.max(s, Math.round(n / s) * s), lb); };
+const load = (w, two, lb, both) => w == null ? '' : (two ? '2×' : '') + show(w, lb) + (lb ? ' lb' : ' kg') + (both ? ` (${lb ? round(w, 0) + ' kg' : round(w * LB, 0) + ' lb'})` : '');
+function setsText(sets, it, both) {
+  const runs = [];
+  for (const s of sets) {
+    const r = runs[runs.length - 1];
+    if (r && r.v === s.v && r.w === s.w) r.n++; else runs.push({ v: s.v, w: s.w, n: 1 });
+  }
+  const sameLoad = runs.every(r => r.w === runs[0]?.w);
+  const side = it.side ? ' per ' + it.side : '';
+  const part = r => r.v == null && r.n > 1 ? 'best of ' + r.n : (r.n > 1 ? r.n + '×' : '') + amount(r.v, it.unit) + (!sameLoad && r.w != null ? ' at ' + load(r.w, it.two, it.lb, both) : '');
+  return runs.map(part).join(', ') + side + (sameLoad && runs[0]?.w != null ? ' at ' + load(runs[0].w, it.two, it.lb, both) : '');
+}
+const doneSets = it => it.sets.filter(s => s.done);
+
+/* ---------- History lookups ---------- */
+const sessions = () => Object.values(db.sessions).filter(s => !s.deleted);
+const finished = () => sessions().filter(s => s.status === 'done').sort((a, b) => b.date.localeCompare(a.date) || (b.startedAt || '').localeCompare(a.startedAt || ''));
+const active = () => sessions().find(s => s.status === 'active');
+const FEEL = { easy: 'felt easy', good: 'felt good', hard: 'felt hard' };
+function entryText(it, inLb) {
+  if (it.raw) return it.raw;
+  const d = doneSets(it);
+  return d.length ? setsText(d, it, inLb !== undefined && !!it.lb !== inLb) + (it.feel ? ', ' + FEEL[it.feel] : '') + (it.memo ? '. ' + it.memo : '') : '';
+}
+function historyOf(id, skipSession) {
+  const out = [];
+  for (const s of finished()) {
+    if (s.id === skipSession) continue;
+    const items = s.items.filter(i => (i.ex === id || (i.also || []).includes(id)) && entryText(i));
+    if (items.length) out.push({ s, items, text: items.map(i => entryText(i)).join('; ') });
+  }
+  return out;
+}
+function lastTime(id, skipSession, inLb) {
+  const real = historyOf(id, skipSession).map(h => ({ ...h, main: h.items.filter(i => !i.opt && !i.test) }));
+  const h = real.find(x => x.main.length) || real[0];
+  if (h) return { date: h.s.date, text: (h.main.length ? h.main : h.items).map(i => entryText(i, inLb)).join('; '), items: h.main.length ? h.main : h.items };
+  const group = exercise(id).group;
+  if (!group || ['mobility', 'run', 'cardio', 'med-ball'].includes(group)) return null;
+  for (const s of finished()) {
+    const i = s.items.find(i => exercise(i.ex).group === group && entryText(i));
+    if (i) return { date: s.date, text: entryText(i, inLb), similar: exercise(i.ex).name };
+  }
+  return null;
+}
+const lastLoad = (id, skipSession) => {
+  for (const h of historyOf(id, skipSession)) for (const i of h.items) if (i.sets) {
+    const w = doneSets(i).map(s => s.w).filter(w => w != null);
+    if (w.length) return i.lb ? snap(Math.max(...w), false) : Math.max(...w);
+  }
+  return null;
+};
+
+/* ---------- Plan ---------- */
+const planDays = () => Object.values(db.plan).filter(p => !p.deleted).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+const planSession = p => sessions().find(s => s.planId === p.id && s.status === 'done');
+const planState = p => planSession(p) ? 'done' : p.status === 'skipped' ? 'skipped' : 'open';
+const phases = () => meta('block')?.phases || [];
+const phaseOn = d => phases().find(p => p.from <= d && d <= p.to);
+function upNext() {
+  const t = today(), ph = phaseOn(t), start = ph ? ph.from : t;
+  return planDays().find(p => p.kind !== 'rest' && planState(p) === 'open' && p.date >= start);
+}
+
+function itemFrom(p, skipSession) {
+  const base = p.bw || p.sets.some(s => s.w != null) ? null : lastLoad(p.ex, skipSession);
+  const w = base == null ? null : Math.max(0, base + (p.add || 0));
+  const sets = p.sets.map(s => ({ v: s.v, w: s.w ?? w, done: false }));
+  return { ...clone(p), id: uid('i'), target: clone(p.sets), sets, feel: '', memo: '', skipped: false };
+}
+function freshItem(id) {
+  const e = exercise(id), w = lastLoad(id);
+  const v = { reps: 8, s: 30, m: 20, lap: 1, min: 10, cm: null, time: null }[e.unit] ?? null;
+  const n = ['min', 'time'].includes(e.unit) ? 1 : 3;
+  return { id: uid('i'), ex: id, unit: e.unit, side: e.side, note: '', part: 'Added', target: [], sets: Array.from({ length: n }, () => ({ v, w, done: false })), feel: '', memo: '', skipped: false };
+}
+async function startWorkout(p) {
+  const a = active();
+  if (a) return go('#log/' + a.id);
+  const s = { id: uid('s'), date: today(), title: p ? p.title : 'Workout', kind: p ? p.kind : 'other', planId: p ? p.id : null, tip: p?.tip || '', source: 'app', status: 'active', startedAt: new Date().toISOString(), note: '', items: p ? p.items.map(i => itemFrom(i)) : [] };
+  await saveSession(s);
+  openItem = s.items[0]?.id; editing = null; quick = false;
+  navigator.storage?.persist?.().catch(() => {});
+  go('#log/' + s.id);
+}
+
+/* ---------- Screens ---------- */
+let openItem = null, editing = null, quick = false, planEditing = false, search = '', category = '';
+const go = h => { if (location.hash === h) render(); else location.hash = h; };
+const gear = '<button class="link" data-act="backup">Backup</button>';
+const plate = (p, label) => {
+  const st = planState(p);
+  if (p.kind === 'rest') return `<span class="plate rest">${label}</span>`;
+  return `<span class="plate ${st === 'done' ? 'on' : st === 'skipped' ? 'skip' : ''}">${st === 'done' ? CHECK : label}</span>`;
+};
+const preview = items => `<ul class="preview">${items.map(i => `<li><span>${esc(label(i))}${i.test ? ' (test)' : i.opt ? ' (optional)' : ''}</span><span class="num">${esc(setsText(i.sets, i))}</span></li>`).join('')}</ul>`;
+
+const screens = {
+  today() {
+    const t = today(), ph = phaseOn(t), a = active(), next = upNext();
+    if (!planDays().length && !sessions().length) return welcome();
+    let h = `<div class="top"><div><h1>${fmt(t, { weekday: 'long' })}</h1><p class="muted">${fmt(t, { month: 'long', day: 'numeric' })}${ph ? ', ' + esc(ph.name) : ''}</p></div>${gear}</div>`;
+    if (ph) {
+      const inPhase = planDays().filter(p => p.date >= ph.from && p.date <= ph.to);
+      if (inPhase.length) h += `<div class="week">${inPhase.map(p => `<div class="k-${esc(p.kind)} ${p.date === t ? 'now' : ''}"><a href="#day/${esc(p.id)}" aria-label="${esc(weekday(p.date) + ', ' + p.title + ', ' + planState(p))}">${plate(p, day(p.date).getDate())}</a>${fmt(p.date, { weekday: 'short' })}</div>`).join('')}</div>`;
+    }
+    h += backupNotice();
+    const doneToday = finished().filter(s => s.date === t);
+    if (a) {
+      bar(`<button class="btn" data-act="resume" data-id="${esc(a.id)}">Keep logging</button>`);
+      return h + `<div class="k-${esc(a.kind)}"><h2>${esc(a.title)} is in progress</h2><p class="muted">${a.items.reduce((n, i) => n + doneSets(i).length, 0)} sets logged so far.</p></div>`;
+    }
+    for (const s of doneToday) h += `<p class="notice"><b>${esc(s.title)} is done.</b> <a href="#session/${esc(s.id)}">See what you logged</a></p>`;
+    if (ph && !planDays().some(p => p.date >= ph.from && p.date <= ph.to)) h += `<h2>${esc(ph.name)}</h2><p>${esc(ph.note)}.</p>`;
+    const restDay = planDays().find(p => p.date === t && p.kind === 'rest');
+    if (restDay) h += `<h2>Rest day</h2><p>${esc(restDay.tip)}</p><br>`;
+    if (next) {
+      const late = next.date < t;
+      h += `<section class="k-${esc(next.kind)}"><h2>${next.date === t ? '' : 'Next: '}${esc(next.title)}</h2><p class="muted">${late ? 'Planned for ' + weekday(next.date) + '. Pick up here, no need to double up.' : next.date === t ? next.items.length + ' exercises' : 'Planned for ' + relative(next.date)}</p>${next.tip ? `<p class="tip">${esc(next.tip)}</p>` : ''}${preview(next.items)}`;
+      h += `<div class="row">${late ? `<button class="chip" data-act="skipday" data-id="${esc(next.id)}">Skip this one</button>` : ''}<button class="chip" data-act="blank">Log something else</button></div></section>`;
+      bar(`<button class="btn" data-act="start" data-id="${esc(next.id)}">Start ${esc(next.title)}</button>`);
+    } else {
+      h += `<h2>Nothing planned</h2><p>You’ve reached the end of the plan. Load a new plan from Backup, or log a workout as you go.</p>`;
+      bar(`<button class="btn" data-act="blank">Log a workout</button>`);
+    }
+    return h;
+  },
+
+  plan() {
+    const days = planDays();
+    let h = `<h1>Plan</h1><p class="muted">${esc(meta('block')?.name || '')}</p>`;
+    if (!days.length) return h + `<p>No plan yet. Load your training file from <button class="link" data-act="backup">Backup</button>.</p>`;
+    const row = p => `<li class="k-${esc(p.kind)}"><a href="#day/${esc(p.id)}">${plate(p, day(p.date).getDate())}<span><b>${esc(p.title)}</b><span class="small muted">${weekday(p.date)}${planState(p) === 'skipped' ? ', skipped' : p.date === today() ? ', today' : ''}${p.orig ? ', edited' : ''}</span></span></a></li>`;
+    const seen = new Set();
+    for (const f of phases()) {
+      const d = days.filter(p => p.date >= f.from && p.date <= f.to); d.forEach(p => seen.add(p.id));
+      h += `<section class="phase"><h2>${esc(f.name)}</h2><p class="muted">${short(f.from)} to ${short(f.to)}. ${esc(f.note)}</p><ul class="list">${d.map(row).join('')}</ul></section>`;
+    }
+    const rest = days.filter(p => !seen.has(p.id));
+    if (rest.length) h += `<section class="phase"><h2>Other days</h2><ul class="list">${rest.map(row).join('')}</ul></section>`;
+    return h;
+  },
+
+  day(id) {
+    const p = db.plan[id]; if (!p) return missing('#plan');
+    const done = planSession(p), st = planState(p);
+    let h = `<div class="k-${esc(p.kind)}"><a class="back" href="#plan" aria-label="Back to plan">‹</a><h1>${esc(p.title)}</h1><p class="muted">${weekday(p.date)}, ${short(p.date)}${p.step ? ', ' + esc(p.step) : ''}</p>${p.tip ? `<p class="tip">${esc(p.tip)}</p>` : ''}`;
+    if (done) h += `<p class="notice">Done ${short(done.date)}. <a href="#session/${esc(done.id)}">See what you logged</a></p>`;
+    if (planEditing) {
+      h += `<p class="muted">Changes save as you type and only affect this day.</p><label class="small muted" for="pd">Date</label><input class="field" type="date" id="pd" data-plan="date" value="${esc(p.date)}">`;
+      h += p.items.map((i, n) => {
+        const vs = new Set(i.sets.map(s => s.v)), ws = new Set(i.sets.map(s => s.w));
+        const f = (k, label, val, mixed) => `<label>${label}<input class="field num" inputmode="decimal" data-plan="${k}" data-n="${n}" value="${esc(val ?? '')}" placeholder="${mixed ? 'mixed' : '–'}"></label>`;
+        return `<div class="planedit"><h3>${esc(exercise(i.ex).name)}</h3><div class="trio">${f('sets', 'Sets', i.sets.length)}${f('v', i.unit === 'reps' ? 'Reps' : i.unit === 'time' ? 'Seconds' : esc(i.unit), vs.size === 1 ? [...vs][0] : '', vs.size > 1)}${f('w', i.two ? 'kg each' : 'kg', ws.size === 1 ? [...ws][0] : '', ws.size > 1)}</div><div class="row"><button class="chip" data-act="plan-swap" data-n="${n}">Swap</button><button class="chip" data-act="plan-remove" data-n="${n}">Remove</button>${n ? `<button class="chip" data-act="plan-up" data-n="${n}">Move up</button>` : ''}</div></div>`;
+      }).join('');
+      h += `<br><div class="row"><button class="chip" data-act="plan-add">Add exercise</button>${p.orig ? '<button class="chip" data-act="plan-reset">Undo all edits</button>' : ''}</div>`;
+      bar(`<button class="btn" data-act="plan-done">Done editing</button>`);
+    } else {
+      h += parts(p.items, l => preview(l));
+      h += `<div class="row"><button class="chip" data-act="plan-edit">Edit or move</button>${!done && p.kind !== 'rest' ? `<button class="chip" data-act="${st === 'skipped' ? 'unskip' : 'skipday'}" data-id="${esc(p.id)}">${st === 'skipped' ? 'Put it back' : 'Skip'}</button>` : ''}</div>`;
+      if (!done && p.kind !== 'rest') bar(active() ? `<button class="btn" data-act="resume" data-id="${esc(active().id)}">Keep logging ${esc(active().title)}</button>` : `<button class="btn" data-act="start" data-id="${esc(p.id)}">Start ${esc(p.title)}</button>`);
+    }
+    return h + '</div>';
+  },
+
+  log(id) {
+    const s = db.sessions[id]; if (!s || s.deleted) return missing('#today');
+    const live = s.status === 'active', shown = s.items.filter(i => !quick || i.core || doneSets(i).length || i.part === 'Added');
+    let h = `<div class="k-${esc(s.kind)}"><div class="top"><div><a class="back" href="${live ? '#today' : '#session/' + esc(s.id)}" aria-label="Back">‹</a></div>${live && s.items.some(i => i.core) && s.items.some(i => !i.core) ? `<button class="chip" data-act="quick" aria-pressed="${quick}">Short on time</button>` : ''}</div><h1>${esc(s.title)}</h1>`;
+    if (quick) h += `<p class="muted">Showing the work that matters most. The rest is hidden, not deleted.</p>`;
+    else if (s.tip && !s.items.some(i => doneSets(i).length)) h += `<p class="tip">${esc(s.tip)}</p>`;
+    h += parts(shown, l => l.map(i => i.id === openItem ? openCard(s, i) : closedCard(i)).join(''));
+    h += `<br><div class="row"><button class="chip" data-act="add">Add exercise</button></div></div>`;
+    const next = shown.find(i => !settled(i) && i.id !== openItem), cur = shown.find(i => i.id === openItem);
+    const timer = live ? `<div class="timer num" id="timer" aria-hidden="true"></div>` : '';
+    if (!live) bar(`<button class="btn" data-act="saved">Done editing</button>`);
+    else if (next && (!cur || settled(cur))) bar(timer + `<button class="btn" data-act="open" data-id="${esc(next.id)}">Next: ${esc(label(next))}</button>`);
+    else bar(timer + `<button class="btn ${shown.length && shown.every(settled) ? '' : 'line'}" data-act="finish">Finish workout</button>`);
+    return h;
+  },
+
+  session(id) {
+    const s = db.sessions[id]; if (!s || s.deleted) return missing('#history');
+    const items = s.items.filter(i => entryText(i));
+    return `<a class="back" href="#history" aria-label="Back to history">‹</a><h1>${esc(s.title)}</h1><p class="muted">${weekday(s.date)}, ${short(s.date)}${s.source === 'pt' ? ', from your PT notes' : s.source === 'gym' ? ', from your GYM notes' : ''}</p>${s.note ? `<p class="tip">${esc(s.note)}</p>` : ''}<br>` +
+      items.map(i => `<div class="hist"><b>${[i.ex, ...(i.also || [])].map(x => `<a href="#exercise/${esc(x)}">${esc(exercise(x).name)}</a>`).join(', ')}</b><br>${esc(entryText(i))}</div>`).join('') +
+      (s.source === 'app' ? `<br><div class="row"><button class="chip" data-act="editlog" data-id="${esc(s.id)}">Edit</button><button class="chip" data-act="delete" data-id="${esc(s.id)}">Delete</button></div>` : '');
+  },
+
+  history() {
+    let h = '<h1>History</h1>', m = '';
+    const list = finished();
+    if (!list.length) return h + '<p>Workouts you finish show up here.</p>';
+    for (const s of list) {
+      const k = fmt(s.date, { month: 'long', year: 'numeric' });
+      if (k !== m) { h += (m ? '</ul>' : '') + `<section class="phase"><h2>${k}</h2></section><ul class="list">`; m = k; }
+      const kind = s.kind || db.plan[s.planId]?.kind || 'other';
+      h += `<li class="k-${esc(kind)}"><a href="#session/${esc(s.id)}"><span class="plate on">${day(s.date).getDate()}</span><span><b>${esc(s.title)}</b><span class="small muted">${weekday(s.date)}, ${s.items.filter(i => entryText(i)).length} logged</span></span></a></li>`;
+    }
+    return h + '</ul>';
+  },
+
+  exercises() {
+    const cats = [...new Set(allExercises().map(e => e.cat))];
+    return `<h1>Exercises</h1><br><input class="field" type="search" id="q" placeholder="Search, e.g. BSS or hammy" aria-label="Search exercises" value="${esc(search)}" autocomplete="off"><div style="height:8px"></div><select class="field" id="cat" aria-label="Category"><option value="">All categories</option>${cats.map(c => `<option ${c === category ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select><ul class="list" id="found">${found()}</ul>`;
+  },
+
+  exercise(id) {
+    const e = exercise(id), h = historyOf(id);
+    return `<a class="back" href="#exercises" aria-label="Back to exercises">‹</a><h1>${esc(e.name)}</h1><p class="muted">${esc(e.cat)}${e.gear && e.gear !== 'none' ? ', ' + esc(e.gear) : ''}</p>${e.cue ? `<p class="tip">${esc(e.cue)}</p>` : ''}${e.aka.length ? `<p class="small muted">Also written as: ${esc(e.aka.join(', '))}</p>` : ''}<h2 class="part">History</h2>` +
+      (h.length ? h.map(x => `<div class="hist"><b><a href="#session/${esc(x.s.id)}">${short(x.s.date)}</a></b><br>${esc(x.text)}</div>`).join('') : '<p>Not logged yet.</p>');
+  }
+};
+const missing = back => `<h1>Not found</h1><p>This item isn’t on this phone. <a href="${back}">Go back</a></p>`;
+/* Where to reopen a workout: the exercise you were in the middle of, or the first unfinished one. */
+const resumeAt = s => (s.items.filter(i => doneSets(i).length && !settled(i)).sort((a, b) => (doneSets(b).at(-1).at || '').localeCompare(doneSets(a).at(-1).at || ''))[0] || s.items.find(i => !settled(i)) || s.items[0])?.id;
+const settled = i => i.skipped || (i.sets.length > 0 && i.sets.every(s => s.done));
+function parts(items, draw) {
+  let h = '', buf = [], cur;
+  const flush = () => { if (buf.length) h += (cur ? `<p class="part">${esc(cur)}</p>` : '') + draw(buf); buf = []; };
+  for (const i of items) { if ((i.part || '') !== cur) { flush(); cur = i.part || ''; } buf.push(i); }
+  flush(); return h;
+}
+const found = () => {
+  const l = allExercises().filter(e => (!category || e.cat === category) && (!search.trim() || matches(e, search.trim())));
+  return l.map(e => `<li><a href="#exercise/${esc(e.id)}"><span><b>${esc(e.name)}</b><span class="small muted">${esc(e.cat)}</span></span></a></li>`).join('') || '<li><br>No match. You can create a new exercise while logging a workout.</li>';
+};
+function welcome() {
+  bar('<button class="btn" data-act="import">Load my training file</button>');
+  return `<h1>Training Log</h1><br><p>Load your training file to bring in your plan and past workouts. It stays on this phone.</p><br><p class="muted">Save <b>my-training-data.json</b> to Files on your iPhone first, then tap the button below and pick it.</p><br><button class="link" data-act="blank">Start without a file</button>`;
+}
+
+/* ---------- Workout cards ---------- */
+function closedCard(i) {
+  const d = doneSets(i).length, all = settled(i);
+  return `<div class="ex ${all ? 'done' : ''}"><button class="head" data-act="open" data-id="${esc(i.id)}"><span class="plate ${all && !i.skipped ? 'on' : i.skipped ? 'rest' : ''}" style="--s:34px">${all && !i.skipped ? CHECK : ''}</span><span class="t"><b>${i.ss ? esc(i.ss) + '. ' : ''}${esc(label(i))}</b><span class="small muted">${i.skipped ? 'Skipped' : esc(setsText(d ? doneSets(i) : i.sets, i))}</span></span><span class="dots num">${d && !all ? d + ' of ' + i.sets.length : i.opt && !d ? 'Optional' : ''}</span></button></div>`;
+}
+function openCard(s, i) {
+  const e = exercise(i.ex), last = lastTime(i.ex, s.id, !!i.lb), d = doneSets(i).length, left = i.sets.filter(x => !x.done);
+  const feel = last?.items?.find(x => x.feel)?.feel;
+  const hint = feel === 'hard' ? 'That felt hard. If it does again, drop about 5%.' : feel === 'easy' && i.sets.some(x => x.w != null) ? 'That felt easy. Add ' + (i.lb ? '5 lb' : '2.5 kg') + ' if today’s first set does too.' : '';
+  let h = `<div class="ex open" id="open"><h2>${i.ss ? esc(i.ss) + '. ' : ''}${esc(label(i))}</h2>`;
+  if (i.target.length) h += `<p class="target num">${esc(setsText(i.target, { ...i, lb: false }, i.lb))}</p>`;
+  h += `<div class="facts">${i.note ? `<p>${esc(i.note)}</p>` : ''}${e.cue ? `<p class="muted">${esc(e.cue)}</p>` : ''}${last ? `<p><b>${last.similar ? 'Closest match, ' + esc(last.similar) + ', ' : 'Last time, '}${short(last.date)}:</b> ${esc(last.text)}</p>` : ''}${hint ? `<p>${hint}</p>` : ''}</div>`;
+  if (i.skipped) return h + `<button class="btn line" data-act="unskip-ex">Bring it back</button></div>`;
+  if (i.sets.some(x => x.w != null) || (editing != null && weighted(i))) h += `<div class="units" role="group" aria-label="Weight unit"><button data-act="unit" data-u="kg" aria-pressed="${!i.lb}">kg</button><button data-act="unit" data-u="lb" aria-pressed="${!!i.lb}">lb</button></div>`;
+  i.sets.forEach((x, n) => {
+    h += `<div class="set ${x.done ? 'ok' : ''}"><span class="n num">${n + 1}</span><button class="val num" data-act="edit" data-n="${n}" aria-expanded="${editing === n}" aria-label="Change set ${n + 1}">${x.w != null ? `${i.two ? '2×' : ''}${show(x.w, i.lb)} <small>${i.lb ? 'lb' : 'kg'}</small> × ` : ''}${x.v == null ? '<small>tap to enter</small>' : i.unit === 'reps' ? x.v + (x.w == null ? ' <small>reps</small>' : '') : esc(amount(x.v, i.unit))}${i.side && x.v != null ? ` <small>per ${esc(i.side)}</small>` : ''}</button><button class="plate ${x.done ? 'on' : ''}" data-act="tick" data-n="${n}" aria-pressed="${!!x.done}" aria-label="Log set ${n + 1}">${x.done ? CHECK : ''}</button></div>`;
+    if (editing === n) h += editor(i, x, n);
+  });
+  h += '<div class="after">';
+  if (left.length > 1 && left.every(x => x.v != null)) h += `<button class="btn line" data-act="all">Log ${d ? 'the rest' : 'all ' + i.sets.length + ' sets'} as shown</button>`;
+  if (d && e.cat !== 'Mobility' && e.cat !== 'Prep' && !i.test) h += `<div><p class="small muted" id="fl" style="margin-bottom:6px">How many good reps were left?</p><div class="feel" role="group" aria-labelledby="fl">${[['easy', 'Easy', '4 or more'], ['good', 'Good', '2 or 3'], ['hard', 'Hard', '0 or 1']].map(([k, a, b]) => `<button class="chip" data-act="feel" data-k="${k}" aria-pressed="${i.feel === k}">${a}<small>${b}</small></button>`).join('')}</div></div>`;
+  h += `<input class="field" id="memo" placeholder="Add a note" aria-label="Note for this exercise" value="${esc(i.memo)}" autocomplete="off">`;
+  h += `<div class="row"><button class="chip" data-act="swap">Swap</button><button class="chip" data-act="plus">Add set</button>${i.sets.length > 1 && !i.sets[i.sets.length - 1].done ? '<button class="chip" data-act="minus">Remove set</button>' : ''}${d ? '' : '<button class="chip" data-act="skip-ex">Skip</button>'}</div></div></div>`;
+  return h;
+}
+const weighted = i => !['min', 'time', 'cm'].includes(i.unit);
+function editor(i, x, n) {
+  const step = (k, label, val) => `<div class="step"><span>${label}</span><button data-act="bump" data-k="${k}" data-d="-1" data-n="${n}" aria-label="Less ${label}">−</button><input inputmode="decimal" data-set="${k}" data-n="${n}" aria-label="${label}" value="${val ?? ''}" placeholder="0"><button data-act="bump" data-k="${k}" data-d="1" data-n="${n}" aria-label="More ${label}">+</button></div>`;
+  let h = '<div class="edit">';
+  if (weighted(i)) h += step('w', (i.lb ? 'lb' : 'kg') + (i.two ? ' each' : ''), show(x.w, i.lb));
+  if (i.unit === 'time') h += step('mm', 'Min', x.v == null ? null : Math.floor(x.v / 60)) + step('ss', 'Sec', x.v == null ? null : Math.round(x.v % 60));
+  else h += step('v', { reps: 'Reps', s: 'Seconds', m: 'Metres', lap: 'Laps', min: 'Minutes', cm: 'cm' }[i.unit] || 'Reps', x.v);
+  return h + `</div>`;
+}
+const num = t => { const n = parseFloat(String(t).replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
+/* Changing a set carries forward to the sets after it that are not logged yet and had the same value. */
+function changeSet(i, n, k, val) {
+  const x = i.sets[n];
+  if (k === 'mm' || k === 'ss') {
+    const m = Math.floor((x.v || 0) / 60), sec = (x.v || 0) % 60;
+    const v = k === 'mm' ? (val || 0) * 60 + sec : m * 60 + (val || 0); x.v = v || null; return;
+  }
+  const old = x[k]; x[k] = val;
+  if (x.done || i.test) return;
+  for (let j = n + 1; j < i.sets.length; j++) if (!i.sets[j].done && i.sets[j][k] === old) i.sets[j][k] = val;
+}
+
+/* ---------- Backup ---------- */
+function backupNotice() {
+  const since = meta('lastBackup') || '', unsaved = finished().filter(s => s.source === 'app' && s.updatedAt > since);
+  if (!unsaved.length) return '';
+  const oldest = unsaved.map(s => s.updatedAt).sort()[0];
+  if (Date.now() - new Date(oldest) < 6 * 864e5) return '';
+  return `<div class="notice"><b>Back up your log</b><br>${unsaved.length} ${unsaved.length === 1 ? 'workout is' : 'workouts are'} only on this phone.<div class="row"><button class="chip" data-act="export">Save a backup</button></div></div>`;
+}
+async function exportData() {
+  const at = new Date().toISOString();
+  const data = { app: 'training-log', format: 1, exportedAt: at, block: meta('block') || null, plan: Object.values(db.plan), sessions: Object.values(db.sessions), exercises: Object.values(db.exercises) };
+  const name = 'training-backup-' + today() + '.json', file = new File([JSON.stringify(data, null, 1)], name, { type: 'application/json' });
+  try {
+    if (/iPhone|iPad|Android/.test(navigator.userAgent) && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+  } catch (e) { if (e.name !== 'AbortError') toast('The backup could not be saved. Try again.'); return; }
+  await setMeta('lastBackup', at); closeSheet(); render(); toast('Backup saved');
+}
+/* Merge by id. The most recently changed copy of each record wins, so loading an old file never wipes newer work. */
+async function importData(text) {
+  let d; try { d = JSON.parse(text); } catch { return toast('That file isn’t a training file.'); }
+  if (d?.app !== 'training-log' || d.format !== 1) return toast('That file isn’t a training file.');
+  const okId = x => x && typeof x.id === 'string' && /^[\w-]{1,80}$/.test(x.id);
+  const okDate = x => typeof x.date === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.date) && !isNaN(day(x.date));
+  const okItems = (x, raw) => Array.isArray(x.items) && x.items.every(i => i && typeof i.ex === 'string' && ((raw && typeof i.raw === 'string') || (Array.isArray(i.sets) && i.sets.every(s => s && [s.v, s.w].every(n => n == null || typeof n === 'number')))));
+  const plan = d.plan ?? [], ses = d.sessions ?? [], exs = d.exercises ?? [];
+  const good = [plan, ses, exs].every(Array.isArray) && plan.every(x => okId(x) && okDate(x) && okItems(x)) && ses.every(x => okId(x) && okDate(x) && okItems(x, true)) && exs.every(x => okId(x) && typeof x.name === 'string' && Array.isArray(x.aka));
+  if (!good) return toast('That file is damaged, so nothing was changed.');
+  const newer = (store, list) => list.filter(x => !db[store][x.id] || (x.updatedAt || '') > (db[store][x.id].updatedAt || ''));
+  const running = active();
+  const p = newer('plan', plan), s = newer('sessions', ses).map(x => x.status === 'active' && running && x.id !== running.id ? { ...x, status: 'done' } : x), e = newer('exercises', exs);
+  if (p.length) await db.put('plan', p); if (s.length) await db.put('sessions', s); if (e.length) await db.put('exercises', e);
+  if (d.block && Array.isArray(d.block.phases) && (!meta('block') || d.exportedAt > (meta('blockAt') || ''))) { await setMeta('block', d.block); await setMeta('blockAt', d.exportedAt || ''); }
+  navigator.storage?.persist?.().catch(() => {});
+  closeSheet(); go('#today'); toast(`Loaded ${p.length} planned days and ${s.length} workouts`);
+}
+
+/* ---------- Sheets ---------- */
+const sheet = $('#sheet');
+const openSheet = h => { sheet.innerHTML = h; if (!sheet.open) sheet.showModal(); };
+const closeSheet = () => sheet.open && sheet.close();
+sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+let pick = null;
+function picker(title, group, cb, not) {
+  pick = { group, cb, not };
+  openSheet(`<div class="top"><h2>${esc(title)}</h2><button class="link" data-act="close">Cancel</button></div><br><input class="field" type="search" id="pq" placeholder="Search all exercises" aria-label="Search all exercises" autocomplete="off"><ul class="list" id="plist">${pickList('')}</ul>`);
+}
+function pickList(q) {
+  const all = allExercises().filter(e => e.id !== pick.not), l = q ? all.filter(e => matches(e, q)) : pick.group ? all.filter(e => e.group === pick.group) : all;
+  return (!q && pick.group ? '<li class="part">Same movement pattern</li>' : '') + l.map(e => `<li><button data-act="picked" data-id="${esc(e.id)}"><span><b>${esc(e.name)}</b><span class="small muted">${esc(e.cat)}</span></span></button></li>`).join('') + (q ? `<li><button data-act="create"><span><b>Create “${esc(q)}”</b></span></button></li>` : '');
+}
+
+/* ---------- Actions ---------- */
+const current = () => { const s = db.sessions[route()[1]]; return [s, s?.items.find(i => i.id === openItem)]; };
+const editPlan = async fn => { const p = db.plan[route()[1]]; if (!p.orig) p.orig = { date: p.date, items: clone(p.items) }; fn(p); await savePlan(p); };
+const planItem = id => { const { v, n, ...f } = (x => ({ ex: id, unit: x.unit, side: x.side, sets: x.sets.map(s => ({ v: s.v, w: s.w })), note: '', part: 'Added' }))(freshItem(id)); return { ...f, id: uid('i') }; };
+const scrollToOpen = () => requestAnimationFrame(() => { const o = $('#open'); if (o) scrollTo({ top: o.getBoundingClientRect().top + scrollY - 70, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
+
+const acts = {
+  start: b => startWorkout(db.plan[b.dataset.id]),
+  blank: () => startWorkout(null),
+  resume: b => { const s = db.sessions[b.dataset.id]; openItem = resumeAt(s); editing = null; go('#log/' + s.id); },
+  async skipday(b) { const p = db.plan[b.dataset.id]; p.status = 'skipped'; await savePlan(p); render(); toast('Skipped', 'Undo', async () => { p.status = 'planned'; await savePlan(p); render(); }); },
+  async unskip(b) { const p = db.plan[b.dataset.id]; p.status = 'planned'; await savePlan(p); render(); },
+  open(b) { openItem = openItem === b.dataset.id ? null : b.dataset.id; editing = null; render(); scrollToOpen(); },
+  quick() { quick = !quick; const [s, i] = current(); if (quick && i && !i.core && i.part !== 'Added' && !doneSets(i).length) openItem = s.items.find(x => x.core && !settled(x))?.id; editing = null; render(); },
+  edit(b) { const n = +b.dataset.n; editing = editing === n ? null : n; render(); },
+  async tick(b) {
+    const [s, i] = current(), n = +b.dataset.n, x = i.sets[n];
+    if (!x.done && x.v == null) { editing = n; render(); $(`[data-set=v][data-n="${n}"],[data-set=mm][data-n="${n}"]`)?.focus(); return; }
+    x.done = !x.done; x.at = x.done ? new Date().toISOString() : undefined; editing = null;
+    if (x.done) s.lastSetAt = x.at;
+    render(); await saveSession(s);
+  },
+  async all() { const [s, i] = current(), at = new Date().toISOString(); i.sets.forEach(x => { if (!x.done) { x.done = true; x.at = at; } }); s.lastSetAt = at; editing = null; render(); await saveSession(s); },
+  async bump(b) {
+    const [s, i] = current(), n = +b.dataset.n, k = b.dataset.k, x = i.sets[n], d = +b.dataset.d;
+    const val = k === 'mm' ? Math.floor((x.v || 0) / 60) : k === 'ss' ? (x.v || 0) % 60 : k === 'w' ? show(x.w, i.lb) : x[k];
+    const step = k === 'w' ? (i.lb ? 5 : 2.5) : k === 'v' && i.unit === 's' && !i.test ? 5 : k === 'v' && i.unit === 's' ? 0.1 : k === 'v' && i.unit === 'm' ? 5 : 1;
+    let next = Math.max(0, Math.round(((val ?? 0) + d * step) * 100) / 100); if (k === 'ss') next = Math.min(59, next);
+    if (k === 'w' && next === 0) next = null;
+    changeSet(i, n, k, k === 'w' ? toKg(next, i.lb) : next); render(); await saveSession(s);
+  },
+  /* Switching units rounds the sets you haven't logged to a weight you can load. Logged sets keep their true weight.
+     Switching back restores the original number unless you changed it. */
+  async unit(b) {
+    const [s, i] = current(), lb = b.dataset.u === 'lb'; if (!!i.lb === lb) return;
+    i.lb = lb;
+    for (const x of i.sets) if (!x.done && x.w != null) { const was = x.w; x.w = x.alt && x.alt.to === x.w ? x.alt.from : snap(x.w, lb); x.alt = { from: was, to: x.w }; }
+    render(); await saveSession(s);
+  },
+  async feel(b) { const [s, i] = current(); i.feel = i.feel === b.dataset.k ? '' : b.dataset.k; render(); await saveSession(s); },
+  async plus() { const [s, i] = current(), l = i.sets[i.sets.length - 1]; i.sets.push({ v: i.test ? null : l.v, w: l.w, done: false }); render(); await saveSession(s); },
+  async minus() { const [s, i] = current(); i.sets.pop(); editing = null; render(); await saveSession(s); },
+  async 'skip-ex'() { const [s, i] = current(); i.skipped = true; openItem = s.items.slice(s.items.indexOf(i) + 1).find(x => !settled(x) && (!quick || x.core))?.id || null; editing = null; render(); scrollToOpen(); await saveSession(s); },
+  async 'unskip-ex'() { const [s, i] = current(); i.skipped = false; render(); await saveSession(s); },
+  swap() {
+    const [s, i] = current();
+    if (doneSets(i).length) return toast('You’ve already logged sets here. Use Add exercise instead.');
+    picker('Swap ' + exercise(i.ex).name, exercise(i.ex).group, async id => {
+      const f = freshItem(id), same = f.unit === i.unit, w = lastLoad(id);
+      Object.assign(i, { swappedFrom: i.swappedFrom || i.ex, ex: id, unit: f.unit, side: f.side, note: '', two: false, lb: false, sets: same ? i.sets.map(x => ({ v: x.v, w, done: false })) : f.sets, target: [] });
+      await saveSession(s); render();
+    }, i.ex);
+  },
+  add() { const s = current()[0]; picker('Add exercise', '', async id => { const f = freshItem(id); s.items.push(f); openItem = f.id; editing = null; await saveSession(s); render(); scrollToOpen(); }); },
+  finish() {
+    const s = current()[0], n = s.items.reduce((a, i) => a + doneSets(i).length, 0), left = s.items.filter(i => !settled(i) && !i.opt).length;
+    openSheet(`<h2>Finish ${esc(s.title)}?</h2><p>${n} ${n === 1 ? 'set' : 'sets'} logged.${left ? ` ${left} ${left === 1 ? 'exercise isn’t' : 'exercises aren’t'} complete, and that’s fine.` : ''}</p><div class="stack"><textarea class="field" id="snote" placeholder="How did it go? Anything sore?" aria-label="Workout note">${esc(s.note)}</textarea>${n ? '<button class="btn" data-act="finished">Save workout</button>' : ''}<button class="btn line" data-act="close">Keep going</button><button class="link" data-act="discard">Discard this workout</button></div>`);
+  },
+  async finished() { const s = current()[0]; s.note = $('#snote').value.trim(); s.status = 'done'; s.finishedAt = new Date().toISOString(); await saveSession(s); closeSheet(); go('#today'); toast('Workout saved'); },
+  async discard() { const s = current()[0]; s.deleted = true; s.status = 'discarded'; await saveSession(s); closeSheet(); go('#today'); toast('Discarded', 'Undo', async () => { s.deleted = false; s.status = 'active'; await saveSession(s); go('#log/' + s.id); }); },
+  async delete(b) { const s = db.sessions[b.dataset.id]; s.deleted = true; await saveSession(s); go('#history'); toast('Deleted', 'Undo', async () => { s.deleted = false; await saveSession(s); render(); }); },
+  editlog(b) { quick = false; openItem = null; go('#log/' + b.dataset.id); },
+  saved() { go('#session/' + route()[1]); },
+  'plan-edit'() { planEditing = true; render(); },
+  'plan-done'() { planEditing = false; render(); },
+  async 'plan-remove'(b) { await editPlan(p => p.items.splice(+b.dataset.n, 1)); render(); },
+  async 'plan-up'(b) { const n = +b.dataset.n; await editPlan(p => { const a = p.items[n - 1]; const x = p.items[n]; x.part = a.part; p.items[n - 1] = x; p.items[n] = a; }); render(); },
+  'plan-swap'(b) { const n = +b.dataset.n, i = db.plan[route()[1]].items[n]; picker('Swap ' + exercise(i.ex).name, exercise(i.ex).group, async id => { await editPlan(p => { const f = planItem(id); if (f.unit === i.unit) f.sets = i.sets.map(s => ({ v: s.v, w: null })); p.items[n] = { ...f, part: i.part, core: i.core }; }); render(); }, i.ex); },
+  'plan-add'() { picker('Add exercise', '', async id => { await editPlan(p => p.items.push(planItem(id))); render(); }); },
+  async 'plan-reset'() { const p = db.plan[route()[1]]; p.date = p.orig.date; p.items = p.orig.items; delete p.orig; await savePlan(p); render(); },
+  backup() {
+    const last = meta('lastBackup');
+    openSheet(`<div class="top"><h2>Backup</h2><button class="link" data-act="close">Close</button></div><p>Your log lives only on this phone. Save a backup to iCloud Drive every week or so.</p><p class="muted">${last ? 'Last backup: ' + short(iso(new Date(last))) : 'No backup yet'}. ${finished().length} workouts stored.</p><div class="stack"><button class="btn" data-act="export">Save a backup</button><button class="btn line" data-act="import">Load a file</button></div>`);
+  },
+  export: exportData,
+  import: () => $('#file').click(),
+  close: closeSheet,
+  async picked(b) { const cb = pick.cb; closeSheet(); await cb(b.dataset.id); },
+  async create() {
+    const name = $('#pq').value.trim(), cb = pick.cb; if (!name) return;
+    const e = { id: uid('x'), name, cat: 'My exercises', group: pick.group || '', gear: '', unit: 'reps', side: '', aka: [], cue: '' };
+    await db.put('exercises', touch(e)); closeSheet(); await cb(e.id);
+  },
+  toastact() { const f = toastFn; hideToast(); f?.(); }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  Promise.resolve(acts[b.dataset.act]?.(b)).catch(err => console.error(err));
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') { search = t.value; $('#found').innerHTML = found(); }
+  if (t.id === 'pq') $('#plist').innerHTML = pickList(t.value.trim());
+  if (t.id === 'memo') { const [s, i] = current(); i.memo = t.value; saveSession(s); }
+  if (t.id === 'snote') { const s = current()[0]; s.note = t.value; saveSession(s); }
+});
+document.addEventListener('focusin', e => { if (e.target.matches?.('[data-set],.trio input')) setTimeout(() => e.target.select?.(), 0); });
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'cat') { category = t.value; $('#found').innerHTML = found(); }
+  if (t.id === 'file') { const f = t.files[0]; t.value = ''; if (f) await importData(await f.text()); }
+  if (t.dataset.set) { const [s, i] = current(); const k = t.dataset.set, v = num(t.value); changeSet(i, +t.dataset.n, k, k === 'w' ? toKg(v, i.lb) : v); await saveSession(s); setTimeout(render, 0); }
+  if (t.dataset.plan) {
+    const k = t.dataset.plan, n = +t.dataset.n, v = num(t.value);
+    await editPlan(p => {
+      if (k === 'date') { if (t.value) p.date = t.value; return; }
+      const i = p.items[n];
+      if (k === 'sets') { const want = Math.min(20, Math.max(1, Math.round(v || 1))); while (i.sets.length > want) i.sets.pop(); while (i.sets.length < want) i.sets.push({ ...i.sets[i.sets.length - 1] }); }
+      else if (t.value !== '' || i.sets.every(s => s[k] === i.sets[0][k])) i.sets.forEach(s => { s[k] = v; });
+    });
+  }
+});
+
+/* ---------- Toast, bar, timer, router ---------- */
+let toastT, toastFn;
+const hideToast = () => $('#toast').classList.remove('show');
+function toast(msg, label, fn) { toastFn = fn; $('#toast').innerHTML = esc(msg) + (label ? `<button data-act="toastact">${esc(label)}</button>` : ''); $('#toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(hideToast, label ? 7000 : 3000); }
+const bar = h => { $('#bar').innerHTML = `<div class="in">${h}</div>`; };
+function tickTimer() {
+  const el = $('#timer'); if (!el) return;
+  const s = current()[0]; if (!s?.lastSetAt) { el.innerHTML = ''; return; }
+  const sec = Math.max(0, (Date.now() - new Date(s.lastSetAt)) / 1000);
+  el.innerHTML = sec > 3600 ? '' : `${clock(Math.floor(sec))}<small>since last set</small>`;
+}
+setInterval(tickTimer, 1000);
+const route = () => (location.hash.slice(1) || 'today').split('/').map(decodeURIComponent);
+let lastRoute = '', lock = null;
+function render() {
+  const [name, id] = route(), fn = Object.hasOwn(screens, name) ? screens[name] : screens.today, moved = location.hash !== lastRoute;
+  if (moved) { lastRoute = location.hash; planEditing = false; }
+  $('#bar').innerHTML = '';
+  document.body.classList.toggle('logging', name === 'log');
+  $('#view').innerHTML = fn(id);
+  const tab = { day: 'plan', session: 'history', exercise: 'exercises' }[name] || name;
+  document.querySelectorAll('#tabs a').forEach(a => a.hash === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (moved) { scrollTo(0, 0); wake(name === 'log'); }
+  tickTimer();
+}
+async function wake(on) { try { if (on && !lock) { lock = await navigator.wakeLock?.request('screen'); lock?.addEventListener('release', () => { lock = null; }); } else if (!on && lock) { await lock.release(); } } catch { lock = null; } }
+addEventListener('hashchange', () => { closeSheet(); render(); });
+let shownDay = today();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (route()[0] === 'log') wake(true);
+  if (shownDay !== today()) { shownDay = today(); if (route()[0] === 'today') render(); }
+  navigator.serviceWorker?.getRegistration().then(r => r?.update()).catch(() => {});
+});
+
+(async () => {
+  try {
+    await db.open(); await db.load();
+    const r = await fetch('data/exercises.json'); for (const e of (await r.json()).exercises) library[e.id] = e;
+    const a = active(); if (a) openItem = resumeAt(a);
+    render();
+  } catch (e) {
+    console.error(e);
+    $('#view').innerHTML = '<h1>The app couldn’t open its storage</h1><p>Close it fully and open it again. If you’re in a private browsing tab, use a normal one.</p>';
+  }
+  if ('serviceWorker' in navigator) {
+    const had = !!navigator.serviceWorker.controller;
+    const reg = await navigator.serviceWorker.register('sw.js').catch(() => null); if (!reg) return;
+    const offer = w => toast('A new version is ready', 'Update', () => w.postMessage('update'));
+    if (reg.waiting && had) offer(reg.waiting);
+    reg.addEventListener('updatefound', () => { const w = reg.installing; w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w); }); });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) location.reload(); });
+  }
+})();

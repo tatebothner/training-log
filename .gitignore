@@ -1,0 +1,4 @@
+# Personal data never belongs in this repo
+my-training-data*.json
+training-backup-*.json
+.DS_Store

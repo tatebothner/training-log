@@ -1,0 +1,3550 @@
+{
+ "version": 1,
+ "exercises": [
+  {
+   "id": "lateral-band-walk",
+   "name": "Lateral band walk",
+   "cat": "Prep",
+   "group": "band-walk",
+   "gear": "band",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "lat band walk",
+    "banded walks",
+    "ankle-banded lateral walks",
+    "ankle banded walks"
+   ],
+   "cue": "Toes forward, hips level, steady tension on the band."
+  },
+  {
+   "id": "monster-walk",
+   "name": "Monster walk, forward and back",
+   "cat": "Prep",
+   "group": "band-walk",
+   "gear": "band",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "monster walks fwd/back"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "glute-activation",
+   "name": "Banded glute work",
+   "cat": "Prep",
+   "group": "band-walk",
+   "gear": "band",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "banded glute work"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "arm-circles",
+   "name": "Arm circles",
+   "cat": "Prep",
+   "group": "shoulder-prep",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "easy arm circles"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "scap-push-up",
+   "name": "Scapular push-up",
+   "cat": "Prep",
+   "group": "shoulder-prep",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "scap push-ups",
+    "scapular push up"
+   ],
+   "cue": "Arms locked. Only the shoulder blades move."
+  },
+  {
+   "id": "band-pull-apart",
+   "name": "Band pull-apart",
+   "cat": "Prep",
+   "group": "shoulder-prep",
+   "gear": "band",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "band pull-aparts",
+    "arm circles w band"
+   ],
+   "cue": "Ribs down, squeeze the shoulder blades."
+  },
+  {
+   "id": "backward-incline-walk",
+   "name": "Backward incline walk",
+   "cat": "Prep",
+   "group": "knee-prep",
+   "gear": "treadmill",
+   "unit": "min",
+   "side": "",
+   "aka": [
+    "backward incline walking"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "banded-march",
+   "name": "Standing banded march",
+   "cat": "Prep",
+   "group": "hip-flexor",
+   "gear": "band",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "standing banded marches",
+    "straight leg banded marches"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "pogo",
+   "name": "Pogo, double leg",
+   "cat": "Jumps",
+   "group": "pogo",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "pogos dl",
+    "pogo hops",
+    "40 dl pogos"
+   ],
+   "cue": "Stiff ankles, quick off the floor, quiet landings."
+  },
+  {
+   "id": "pogo-sl",
+   "name": "Pogo, single leg",
+   "cat": "Jumps",
+   "group": "pogo",
+   "gear": "none",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "pogos sl",
+    "pogos ea SL"
+   ],
+   "cue": "Small and fast. Stop if contacts get slow or loud."
+  },
+  {
+   "id": "pogo-sl-fwd-back",
+   "name": "Single-leg line pogo, forward and back",
+   "cat": "Jumps",
+   "group": "pogo",
+   "gear": "none",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "SL fwd/back over a line",
+    "sl ap pogos",
+    "pogos fwd/back single leg"
+   ],
+   "cue": "Forward and back over the line is one rep."
+  },
+  {
+   "id": "pogo-sl-lateral",
+   "name": "Single-leg line pogo, side to side",
+   "cat": "Jumps",
+   "group": "pogo",
+   "gear": "none",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "SL lateral over line",
+    "sl lat pogos"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "plate-hop-fwd",
+   "name": "Forward hop on and off plate",
+   "cat": "Jumps",
+   "group": "pogo",
+   "gear": "plate",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "up and down fwd hops on 25 plate"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "plate-hop-lateral",
+   "name": "Lateral hop between plates",
+   "cat": "Jumps",
+   "group": "pogo",
+   "gear": "plate",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "alternating lateral hops on two 25 plates"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "broad-jump",
+   "name": "Broad jump",
+   "cat": "Jumps",
+   "group": "horizontal-jump",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "broad jumps",
+    "DL jumps for distance"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "broad-jump-continuous",
+   "name": "Broad jump, continuous",
+   "cat": "Jumps",
+   "group": "horizontal-jump",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "cont broad jumps"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "broad-jump-sl-landing",
+   "name": "Broad jump to single-leg stick",
+   "cat": "Jumps",
+   "group": "horizontal-jump",
+   "gear": "none",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "broad jump to sl stick",
+    "broad jump to single leg stick"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "broad-jump-seated",
+   "name": "Seated broad jump",
+   "cat": "Jumps",
+   "group": "horizontal-jump",
+   "gear": "box",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "seated box broad jumps",
+    "seated to broad jump"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "broad-jump-seated-sl-landing",
+   "name": "Seated broad jump to single-leg landing",
+   "cat": "Jumps",
+   "group": "horizontal-jump",
+   "gear": "box",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "seated bench roll back to dbl leg broad jump to SL landing",
+    "seated to broad jump sl land"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "broad-jump-seated-sl",
+   "name": "Seated single-leg broad jump",
+   "cat": "Jumps",
+   "group": "horizontal-jump",
+   "gear": "box",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "seated bench roll back to SL broad jump"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "sl-broad-jump",
+   "name": "Single-leg broad jump and stick",
+   "cat": "Jumps",
+   "group": "sl-horizontal-jump",
+   "gear": "none",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "sl broad jump w stick",
+    "single leg fwd stick",
+    "SL hop to stick",
+    "SL jump for distance"
+   ],
+   "cue": "Stick each landing for 2 s, knee over toes."
+  },
+  {
+   "id": "sl-broad-jump-up",
+   "name": "Single-leg broad jump to jump up",
+   "cat": "Jumps",
+   "group": "sl-horizontal-jump",
+   "gear": "none",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "sl broad jump w jump up",
+    "SL hop to vertical",
+    "SL hop to rebound"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "sl-hop-continuous",
+   "name": "Single-leg hop, continuous",
+   "cat": "Jumps",
+   "group": "sl-horizontal-jump",
+   "gear": "none",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "continuous SL hop",
+    "sl cont broad jumps",
+    "cont sl jumps",
+    "SL hops"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "sl-hop-band",
+   "name": "Banded single-leg hop and stick",
+   "cat": "Jumps",
+   "group": "sl-horizontal-jump",
+   "gear": "band",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "fwd SL hop and stick with ant band pull at waist"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hurdle-hop-sl",
+   "name": "Single-leg hurdle hop series",
+   "cat": "Jumps",
+   "group": "sl-horizontal-jump",
+   "gear": "hurdles",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "6 small hurdles SL hop fwd/lat/med",
+    "SL lat to med hop to fwd hop over small hurdles"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hops-to-vertical",
+   "name": "Two hops to vertical hop",
+   "cat": "Jumps",
+   "group": "sl-horizontal-jump",
+   "gear": "none",
+   "unit": "lap",
+   "side": "leg",
+   "aka": [
+    "2 fwd hops to vert hop",
+    "2 bwd hops to vert hop",
+    "2 medial hops to vert hops",
+    "2 lateral hops to vert hops"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "squat-jump",
+   "name": "Squat jump for height",
+   "cat": "Jumps",
+   "group": "vertical-jump",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "squat jumps for height",
+    "dl jumps for height",
+    "vertical jumps",
+    "light assisted jumps"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "squat-jump-seated",
+   "name": "Seated jump for height",
+   "cat": "Jumps",
+   "group": "vertical-jump",
+   "gear": "box",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "seated on 12\" to jump up for height"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "sl-vertical-jump",
+   "name": "Single-leg jump for height",
+   "cat": "Jumps",
+   "group": "vertical-jump",
+   "gear": "none",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "sl jumps for height",
+    "sl fwd jumps for height"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "lateral-jump",
+   "name": "Lateral jump",
+   "cat": "Jumps",
+   "group": "lateral-jump",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "DL med/lat jumps for height",
+    "lateral jumps with touchdown/switch"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "box-jump",
+   "name": "Box jump",
+   "cat": "Jumps",
+   "group": "vertical-jump",
+   "gear": "box",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "24\" box jump"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "box-jump-sl-landing",
+   "name": "Box jump to single-leg landing",
+   "cat": "Jumps",
+   "group": "vertical-jump",
+   "gear": "box",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "24\" box jump land sl"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "box-jump-sl",
+   "name": "Single-leg box jump",
+   "cat": "Jumps",
+   "group": "vertical-jump",
+   "gear": "box",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "SL box jump"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "box-drop",
+   "name": "Box drop",
+   "cat": "Jumps",
+   "group": "landing",
+   "gear": "box",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "12\" box drops"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "box-drop-sl",
+   "name": "Box drop to single-leg landing",
+   "cat": "Jumps",
+   "group": "landing",
+   "gear": "box",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "box drops sl land"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "box-drop-jump",
+   "name": "Box drop to vertical jump",
+   "cat": "Jumps",
+   "group": "landing",
+   "gear": "box",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "box drops w vert jump for height"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "box-drop-lateral",
+   "name": "Box drop to lateral jump and stick",
+   "cat": "Jumps",
+   "group": "landing",
+   "gear": "box",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "drop 24\", lateral jump to inside, stick"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "box-drop-bound",
+   "name": "Step-off to single-leg forward bound",
+   "cat": "Jumps",
+   "group": "landing",
+   "gear": "box",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "step off 12\", land sl, fwd bound same leg"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "split-squat-jump",
+   "name": "Split squat jump",
+   "cat": "Jumps",
+   "group": "vertical-jump",
+   "gear": "none",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "split squat plyo",
+    "BSS tuck jumps",
+    "BSS - box jump",
+    "banded alt jumps"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "skater-bound",
+   "name": "Skater bound and stick",
+   "cat": "Jumps",
+   "group": "lateral-jump",
+   "gear": "none",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "lateral bound",
+    "lateral bounds",
+    "skater bounds",
+    "skater hops",
+    "continuous lateral bounds"
+   ],
+   "cue": "Push sideways hard, stick the landing for 2 s."
+  },
+  {
+   "id": "skater-slam",
+   "name": "Skater hop with med ball slam",
+   "cat": "Jumps",
+   "group": "lateral-jump",
+   "gear": "med ball",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "skater hops with med ball slam"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "forward-bound",
+   "name": "Forward bound",
+   "cat": "Jumps",
+   "group": "bound",
+   "gear": "none",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "bounds",
+    "fwd bound"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "forward-bound-chop",
+   "name": "Forward bound with med ball chop",
+   "cat": "Jumps",
+   "group": "bound",
+   "gear": "med ball",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "fwd bound with med ball chops"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "forward-bound-chop-vertical",
+   "name": "Forward bound to single-leg jump with med ball chop",
+   "cat": "Jumps",
+   "group": "bound",
+   "gear": "med ball",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "fwd bound to SL vert with med ball chops"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "forward-bound-band",
+   "name": "Banded forward bound and stick",
+   "cat": "Jumps",
+   "group": "bound",
+   "gear": "band",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "fwd bound and stick with ant band pull at waist"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "lateral-bound-chop",
+   "name": "Lateral bound with med ball chop",
+   "cat": "Jumps",
+   "group": "lateral-jump",
+   "gear": "med ball",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "lat bound with med ball chops"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "lateral-bound-chop-vertical",
+   "name": "Lateral bound to single-leg jump with med ball chop",
+   "cat": "Jumps",
+   "group": "lateral-jump",
+   "gear": "med ball",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "lat bound to SL vert with med ball chops"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hamstring-hop",
+   "name": "Single-leg hamstring hop",
+   "cat": "Jumps",
+   "group": "hamstring-power",
+   "gear": "wall or box",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "SL hammy hops",
+    "supine hammy hops on wall",
+    "shoulders elevated SL hammy hops",
+    "SL bridge hamstring hop floor to wall",
+    "SL hammy hop ball to box"
+   ],
+   "cue": "Hips stay high, quick switch off the heel."
+  },
+  {
+   "id": "sl-kb-swing",
+   "name": "Single-leg kettlebell swing",
+   "cat": "Jumps",
+   "group": "hamstring-power",
+   "gear": "kettlebell",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "SL KB swings"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "med-ball-slam",
+   "name": "Med ball slam",
+   "cat": "Jumps",
+   "group": "med-ball",
+   "gear": "med ball",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "med ball slams (explosive)"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "med-ball-chest-pass",
+   "name": "Med ball chest pass",
+   "cat": "Jumps",
+   "group": "med-ball",
+   "gear": "med ball",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "med ball chest pass (explosive)"
+   ],
+   "cue": "Throw as hard as you can, reset every rep."
+  },
+  {
+   "id": "med-ball-rotational-throw",
+   "name": "Med ball rotational throw",
+   "cat": "Jumps",
+   "group": "med-ball",
+   "gear": "med ball",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "kneeling med ball rotational throw",
+    "med ball rotations",
+    "med ball toss"
+   ],
+   "cue": "Turn from the hips and throw hard into the wall."
+  },
+  {
+   "id": "med-ball-shot-put",
+   "name": "Med ball shot put",
+   "cat": "Jumps",
+   "group": "med-ball",
+   "gear": "med ball",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "med ball shot put"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "a-skip",
+   "name": "A-skip",
+   "cat": "Speed and agility",
+   "group": "drill",
+   "gear": "none",
+   "unit": "m",
+   "side": "",
+   "aka": [
+    "a skips",
+    "Askips"
+   ],
+   "cue": "Tall posture, knee up, strike the ground under your hip."
+  },
+  {
+   "id": "b-skip",
+   "name": "B-skip",
+   "cat": "Speed and agility",
+   "group": "drill",
+   "gear": "none",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "b skips"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "c-skip",
+   "name": "C-skip",
+   "cat": "Speed and agility",
+   "group": "drill",
+   "gear": "none",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "c skips"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "ankling",
+   "name": "Ankling",
+   "cat": "Speed and agility",
+   "group": "drill",
+   "gear": "none",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "ankling or low-level hops"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "fast-switch",
+   "name": "Fast switches",
+   "cat": "Speed and agility",
+   "group": "drill",
+   "gear": "none",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "fast switches",
+    "double switches"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "straight-leg-bound",
+   "name": "Straight-leg bound",
+   "cat": "Speed and agility",
+   "group": "drill",
+   "gear": "none",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "straight leg bounds",
+    "straight leg runs"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "butt-kick",
+   "name": "Butt kicks",
+   "cat": "Speed and agility",
+   "group": "drill",
+   "gear": "none",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "butt kicks"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "high-knees",
+   "name": "High knees",
+   "cat": "Speed and agility",
+   "group": "drill",
+   "gear": "none",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "high knees"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "toe-heel-walk",
+   "name": "Toe walk and heel walk",
+   "cat": "Speed and agility",
+   "group": "drill",
+   "gear": "none",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "half toe walk half heel walk"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "sprint",
+   "name": "Sprint",
+   "cat": "Speed and agility",
+   "group": "sprint",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "sprints"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "acceleration",
+   "name": "20 m acceleration",
+   "cat": "Speed and agility",
+   "group": "sprint",
+   "gear": "none",
+   "unit": "m",
+   "side": "",
+   "aka": [
+    "accelerations"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "strides",
+   "name": "Strides",
+   "cat": "Speed and agility",
+   "group": "sprint",
+   "gear": "none",
+   "unit": "s",
+   "side": "",
+   "aka": [
+    "relaxed strides"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "sled-sprint",
+   "name": "Sled push sprint, light",
+   "cat": "Speed and agility",
+   "group": "sprint",
+   "gear": "sled",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "sled push sprint"
+   ],
+   "cue": "All-out, full rest (60–90 s) between efforts."
+  },
+  {
+   "id": "lateral-line-hop",
+   "name": "Lateral line hops, quick feet",
+   "cat": "Speed and agility",
+   "group": "agility",
+   "gear": "none",
+   "unit": "s",
+   "side": "",
+   "aka": [
+    "lateral line hops"
+   ],
+   "cue": "Quick feet, small hops, stay on the balls of your feet."
+  },
+  {
+   "id": "lateral-line-hop-sl",
+   "name": "Single-leg lateral line hops",
+   "cat": "Speed and agility",
+   "group": "agility",
+   "gear": "none",
+   "unit": "s",
+   "side": "leg",
+   "aka": [
+    "single-leg hops"
+   ],
+   "cue": "Quick and low. Stop when you slow down."
+  },
+  {
+   "id": "shuffle-cut",
+   "name": "Shuffle and cut",
+   "cat": "Speed and agility",
+   "group": "agility",
+   "gear": "none",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "shuffle-cut",
+    "shuffle, plant, push back"
+   ],
+   "cue": "2 m shuffle, plant hard outside your hip, push back."
+  },
+  {
+   "id": "shuttle-5-10-5",
+   "name": "5-10-5 shuttle",
+   "cat": "Speed and agility",
+   "group": "agility",
+   "gear": "cones",
+   "unit": "s",
+   "side": "",
+   "aka": [
+    "5-10-5 shuttle",
+    "shuttle or cone drill"
+   ],
+   "cue": "5 yards one way, 10 back, 5 to finish."
+  },
+  {
+   "id": "back-squat",
+   "name": "Back squat",
+   "cat": "Squat and lunge",
+   "group": "squat",
+   "gear": "barbell",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "back squat bar",
+    "back squat warm up"
+   ],
+   "cue": "Brace before you descend. Finish with 2–3 clean reps left."
+  },
+  {
+   "id": "goblet-squat",
+   "name": "Goblet squat",
+   "cat": "Squat and lunge",
+   "group": "squat",
+   "gear": "dumbbell",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "goblet squat set (10 s hold, 10 pulses, 10 full)"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "goblet-squat-heel-elevated",
+   "name": "Goblet squat, heels elevated",
+   "cat": "Squat and lunge",
+   "group": "squat",
+   "gear": "dumbbell",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "goblet squats full rom elevated heels"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "bodyweight-squat",
+   "name": "Bodyweight squat",
+   "cat": "Squat and lunge",
+   "group": "squat",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "squats"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "leg-press",
+   "name": "Leg press",
+   "cat": "Squat and lunge",
+   "group": "squat",
+   "gear": "machine",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "leg press warm up"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "leg-press-sl",
+   "name": "Single-leg leg press",
+   "cat": "Squat and lunge",
+   "group": "sl-squat",
+   "gear": "machine",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "sl leg press"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "bss",
+   "name": "Bulgarian split squat",
+   "cat": "Squat and lunge",
+   "group": "split-squat",
+   "gear": "dumbbells",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "BSS",
+    "RFE split squat",
+    "slant board BSS"
+   ],
+   "cue": "Rear foot on a bench or chair, control down, full depth."
+  },
+  {
+   "id": "bss-deficit",
+   "name": "Bulgarian split squat, deficit",
+   "cat": "Squat and lunge",
+   "group": "split-squat",
+   "gear": "dumbbells",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "4inch deficit BSS",
+    "deficit BSS"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "bss-heel-elevated",
+   "name": "Bulgarian split squat, heel elevated or deficit",
+   "cat": "Squat and lunge",
+   "group": "split-squat",
+   "gear": "dumbbells",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "heel-elevated or deficit BSS"
+   ],
+   "cue": "Control down, full depth, drive through the front foot."
+  },
+  {
+   "id": "bss-1-1-4",
+   "name": "Bulgarian split squat, 1¼ reps",
+   "cat": "Squat and lunge",
+   "group": "split-squat",
+   "gear": "dumbbells",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "1 1/4 BSS",
+    "1¼ Bulgarian split squat"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "bss-hold",
+   "name": "Bulgarian split squat hold",
+   "cat": "Squat and lunge",
+   "group": "split-squat",
+   "gear": "none",
+   "unit": "s",
+   "side": "leg",
+   "aka": [
+    "BSS holds",
+    "bw BSS hold-pulse-full range"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "bss-rotational",
+   "name": "Bulgarian split squat with rotation",
+   "cat": "Squat and lunge",
+   "group": "split-squat",
+   "gear": "plate",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "rotational BSS"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "split-squat-heel-elevated",
+   "name": "Split squat, slant board or heel elevated",
+   "cat": "Squat and lunge",
+   "group": "split-squat",
+   "gear": "slant board",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "slant board split squat",
+    "heel-elevated split squat",
+    "heel elevated lunge"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "split-squat-wall",
+   "name": "Split squat, back foot on wall",
+   "cat": "Squat and lunge",
+   "group": "split-squat",
+   "gear": "none",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "foot on wall split sqt",
+    "wall split sqt with heel float",
+    "split squat foot on wall FF on slant board"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "split-squat-hold",
+   "name": "Split squat hold, knee forward",
+   "cat": "Squat and lunge",
+   "group": "split-squat",
+   "gear": "dumbbell",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "split sqt hold with knee fwd"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "split-squat-lift-off",
+   "name": "Split squat lift-off",
+   "cat": "Squat and lunge",
+   "group": "split-squat",
+   "gear": "kettlebell",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "split squat lift off"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "split-squat-landmine",
+   "name": "Landmine split squat, fast",
+   "cat": "Squat and lunge",
+   "group": "split-squat",
+   "gear": "landmine",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "landmine split squat (fast)"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "split-squat-lateral",
+   "name": "Lateral split squat",
+   "cat": "Squat and lunge",
+   "group": "lateral-lunge",
+   "gear": "kettlebell",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "lat split sqt"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "reverse-lunge",
+   "name": "Reverse lunge",
+   "cat": "Squat and lunge",
+   "group": "lunge",
+   "gear": "barbell",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "BB reverse lunge",
+    "reverse lunges"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "reverse-lunge-landmine",
+   "name": "Landmine reverse lunge",
+   "cat": "Squat and lunge",
+   "group": "lunge",
+   "gear": "landmine",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "landmine rev lunge"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "reverse-lunge-slider",
+   "name": "Slider reverse lunge",
+   "cat": "Squat and lunge",
+   "group": "lunge",
+   "gear": "slider",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "slant board heel float slider rev lunge",
+    "4inch deficits slider rev lunge",
+    "slider rev lunge with banded antirotation"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "reverse-lunge-trx",
+   "name": "TRX reverse lunge",
+   "cat": "Squat and lunge",
+   "group": "lunge",
+   "gear": "TRX",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "TRX rev lunge"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "walking-lunge",
+   "name": "Walking lunge",
+   "cat": "Squat and lunge",
+   "group": "lunge",
+   "gear": "kettlebells",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "walking lunges",
+    "walking lunges with rack and farmer carry"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "curtsy-lunge",
+   "name": "Curtsy lunge",
+   "cat": "Squat and lunge",
+   "group": "lunge",
+   "gear": "dumbbells",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "curtsy lunge (normal)"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "curtsy-lunge-deficit",
+   "name": "Curtsy lunge off box",
+   "cat": "Squat and lunge",
+   "group": "lunge",
+   "gear": "dumbbell",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "curtsy lunge off 12\""
+   ],
+   "cue": ""
+  },
+  {
+   "id": "lateral-lunge",
+   "name": "Lateral lunge",
+   "cat": "Squat and lunge",
+   "group": "lateral-lunge",
+   "gear": "none",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "lateral lunge",
+    "slider lat lunge"
+   ],
+   "cue": "Sit into the hip, other leg long."
+  },
+  {
+   "id": "lateral-lunge-landmine",
+   "name": "Landmine lateral lunge",
+   "cat": "Squat and lunge",
+   "group": "lateral-lunge",
+   "gear": "landmine",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "Landmine lat. lunge"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "cossack-squat",
+   "name": "Cossack squat",
+   "cat": "Squat and lunge",
+   "group": "lateral-lunge",
+   "gear": "kettlebell",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "alternating cossack squats"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "sl-squat-box",
+   "name": "Single-leg squat to box or bench",
+   "cat": "Squat and lunge",
+   "group": "sl-squat",
+   "gear": "dumbbell",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "SL sqt to 18inch box",
+    "SL sqt to 12inch box",
+    "sl squat to bench",
+    "slant board SL sqt to box"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "sl-squat-hold",
+   "name": "Single-leg squat hold, slant board",
+   "cat": "Squat and lunge",
+   "group": "sl-squat",
+   "gear": "kettlebells",
+   "unit": "s",
+   "side": "leg",
+   "aka": [
+    "slant board SL sqt hold"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "pistol-squat",
+   "name": "Pistol squat",
+   "cat": "Squat and lunge",
+   "group": "sl-squat",
+   "gear": "none",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "pistol squats",
+    "pistol to a low chair"
+   ],
+   "cue": "Slow and controlled. Use a box if you need it."
+  },
+  {
+   "id": "skater-squat",
+   "name": "Skater squat",
+   "cat": "Squat and lunge",
+   "group": "sl-squat",
+   "gear": "none",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "SL skater squat to Airex",
+    "skater squats"
+   ],
+   "cue": "Back knee to the floor softly, chest over the front foot."
+  },
+  {
+   "id": "step-up",
+   "name": "Bench step-up, slow lower",
+   "cat": "Squat and lunge",
+   "group": "step",
+   "gear": "dumbbells",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "bench step up (slow ecc)",
+    "weighted step-up"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "lateral-step-up",
+   "name": "Lateral step-up with knee drive",
+   "cat": "Squat and lunge",
+   "group": "step",
+   "gear": "box",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "lateral step-up drive"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "lateral-step-down",
+   "name": "Lateral step-down",
+   "cat": "Squat and lunge",
+   "group": "step",
+   "gear": "box",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "lat step downs",
+    "lat tap down",
+    "lateral tap downs",
+    "step downs"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "lateral-step-down-band",
+   "name": "Lateral step-down with band behind knee",
+   "cat": "Squat and lunge",
+   "group": "step",
+   "gear": "box and band",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "lat tap down with band TKE",
+    "lat step downs w yellow band"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "anterior-step-down",
+   "name": "Anterior step-down, slant board",
+   "cat": "Squat and lunge",
+   "group": "step",
+   "gear": "slant board",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "slant board anterior tap down",
+    "TKE slant board step down"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "sled-push",
+   "name": "Sled push",
+   "cat": "Squat and lunge",
+   "group": "sled",
+   "gear": "sled",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "sled push"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "sled-pull-push",
+   "name": "Sled pull to push back",
+   "cat": "Squat and lunge",
+   "group": "sled",
+   "gear": "sled",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "sled pull to push back"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "wall-sit-sl",
+   "name": "Single-leg wall sit",
+   "cat": "Squat and lunge",
+   "group": "sl-squat",
+   "gear": "none",
+   "unit": "s",
+   "side": "leg",
+   "aka": [
+    "sl wall sit"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "trap-bar-deadlift",
+   "name": "Trap bar deadlift",
+   "cat": "Hinge and hamstrings",
+   "group": "hinge",
+   "gear": "trap bar",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "trap bar deadlift"
+   ],
+   "cue": "Push the floor away and move it fast. Loads include the bar."
+  },
+  {
+   "id": "deadlift",
+   "name": "Barbell deadlift",
+   "cat": "Hinge and hamstrings",
+   "group": "hinge",
+   "gear": "barbell",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "BB deadlift"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "rdl",
+   "name": "Romanian deadlift",
+   "cat": "Hinge and hamstrings",
+   "group": "hinge",
+   "gear": "barbell",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "rdls (small bb)"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "rdl-staggered",
+   "name": "Staggered-stance RDL",
+   "cat": "Hinge and hamstrings",
+   "group": "sl-hinge",
+   "gear": "dumbbells",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "stag step rdl"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "sl-rdl",
+   "name": "Single-leg RDL",
+   "cat": "Hinge and hamstrings",
+   "group": "sl-hinge",
+   "gear": "dumbbell",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "sl rdl",
+    "SL DB RDL",
+    "2inch box heel float SLRDL",
+    "SL RDL (pause + explode)"
+   ],
+   "cue": "Hips square, soft knee, reach long through the back leg."
+  },
+  {
+   "id": "sl-rdl-cable",
+   "name": "Single-leg RDL, cable or Keiser",
+   "cat": "Hinge and hamstrings",
+   "group": "sl-hinge",
+   "gear": "cable",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "keiser SLRDL slow ecc fast con",
+    "SL RDL cable slow ecc, fast conc"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "sl-rdl-kbox",
+   "name": "Single-leg RDL, kBox",
+   "cat": "Hinge and hamstrings",
+   "group": "sl-hinge",
+   "gear": "kBox",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "kbox SLRDL"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "sl-rdl-landmine",
+   "name": "Single-leg RDL, landmine",
+   "cat": "Hinge and hamstrings",
+   "group": "sl-hinge",
+   "gear": "landmine",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "landmine SLRDL",
+    "SL landmine RDL"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "sl-rdl-ball-drop",
+   "name": "Single-leg RDL ball drop",
+   "cat": "Hinge and hamstrings",
+   "group": "sl-hinge-fast",
+   "gear": "med ball",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "SLRDL med ball drop and catch",
+    "SL RDL quick eccentric ball drop",
+    "SL RDL ball toss to catch"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "sl-rdl-explosive",
+   "name": "Single-leg RDL to explosive reach",
+   "cat": "Hinge and hamstrings",
+   "group": "sl-hinge-fast",
+   "gear": "med ball",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "SLRDL slow ecc to explosive reach overhead onto 18inch box"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "sl-rdl-reach",
+   "name": "Single-leg RDL reach",
+   "cat": "Hinge and hamstrings",
+   "group": "sl-hinge",
+   "gear": "none",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "SL RDL reach w fast knee drive up"
+   ],
+   "cue": "Reach long, hips square, move slowly."
+  },
+  {
+   "id": "sl-rdl-to-pistol",
+   "name": "Single-leg RDL to pistol squat",
+   "cat": "Hinge and hamstrings",
+   "group": "sl-hinge",
+   "gear": "kettlebell",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "sl rdl to pistol squat",
+    "sl rdl to pistol on bosu ball"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hip-thrust",
+   "name": "Hip thrust",
+   "cat": "Hinge and hamstrings",
+   "group": "glute",
+   "gear": "machine",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "hip thrusts"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "glute-bridge",
+   "name": "Glute bridge",
+   "cat": "Hinge and hamstrings",
+   "group": "glute",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "glute bridges double leg"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "glute-bridge-sl",
+   "name": "Single-leg glute bridge",
+   "cat": "Hinge and hamstrings",
+   "group": "glute",
+   "gear": "none",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "sl glute bridges",
+    "SL bridge",
+    "single leg bridge foot on ball",
+    "heel elevated SL bridge",
+    "foot on 18inch box SL bridge"
+   ],
+   "cue": "Drive through the heel, hips level."
+  },
+  {
+   "id": "hamstring-bridge-sl",
+   "name": "Single-leg hamstring bridge, foot elevated",
+   "cat": "Hinge and hamstrings",
+   "group": "hamstring-iso",
+   "gear": "bench",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "SL hammy bridge toe on box",
+    "toes on bench SL hammy bridge with knee march"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hamstring-bridge-march",
+   "name": "Straight-leg bridge with knee march",
+   "cat": "Hinge and hamstrings",
+   "group": "hamstring-iso",
+   "gear": "bench",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "straight leg bridge with knee march"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hamstring-hold",
+   "name": "Straight-leg hamstring hold",
+   "cat": "Hinge and hamstrings",
+   "group": "hamstring-iso",
+   "gear": "bench",
+   "unit": "s",
+   "side": "",
+   "aka": [
+    "legs extended ham hold",
+    "straight leg hamstring hold",
+    "elevated hamstring bridges"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hamstring-tantrum",
+   "name": "Hamstring tantrum on ball",
+   "cat": "Hinge and hamstrings",
+   "group": "hamstring-iso",
+   "gear": "stability ball",
+   "unit": "s",
+   "side": "",
+   "aka": [
+    "hamstring tantrums on large physioball"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hamstring-walkout",
+   "name": "Hamstring walkout",
+   "cat": "Hinge and hamstrings",
+   "group": "hamstring-iso",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "hamstring walkouts"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hamstring-curl-slider-sl",
+   "name": "Single-leg slider hamstring curl",
+   "cat": "Hinge and hamstrings",
+   "group": "hamstring-curl",
+   "gear": "slider",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "SL hammy curl on slider",
+    "SL hamstring curl out",
+    "hamstring pulls w band slider under foot"
+   ],
+   "cue": "Hips stay up the whole way out and back."
+  },
+  {
+   "id": "hamstring-curl-ball-sl",
+   "name": "Single-leg ball hamstring curl",
+   "cat": "Hinge and hamstrings",
+   "group": "hamstring-curl",
+   "gear": "stability ball",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "SL hammy curl with physio ball",
+    "SL hamstring curl with bolster",
+    "sl stability ball hamstring curls"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hamstring-curl-trx",
+   "name": "TRX hamstring curl",
+   "cat": "Hinge and hamstrings",
+   "group": "hamstring-curl",
+   "gear": "TRX",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "TRX dbl leg hammy curl"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hamstring-curl-kneeling",
+   "name": "Half-kneeling band hamstring curl",
+   "cat": "Hinge and hamstrings",
+   "group": "hamstring-curl",
+   "gear": "band",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "1/2 kneeling hammy curl"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hamstring-curl-machine",
+   "name": "Machine hamstring curl",
+   "cat": "Hinge and hamstrings",
+   "group": "hamstring-curl",
+   "gear": "machine",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "prone hamstring curls",
+    "seated leg curl",
+    "seated hamstring curls",
+    "hamstring curls"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hamstring-curl-machine-sl",
+   "name": "Single-leg machine hamstring curl",
+   "cat": "Hinge and hamstrings",
+   "group": "hamstring-curl",
+   "gear": "machine",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "sl hamstring curls",
+    "sl seated hamstring curls"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "nordic-curl",
+   "name": "Nordic curl negative",
+   "cat": "Hinge and hamstrings",
+   "group": "hamstring-curl",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "Nordic negatives"
+   ],
+   "cue": "Lower as slowly as you can, then push back up with your hands."
+  },
+  {
+   "id": "knee-extension-sl",
+   "name": "Single-leg knee extension",
+   "cat": "Knee",
+   "group": "knee-extension",
+   "gear": "machine",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "keiser seated knee ext",
+    "sl knee ext",
+    "SL extension drop set",
+    "LAQ",
+    "sl leg ext",
+    "Keiser ladder"
+   ],
+   "cue": "Full range, smooth lower, short breaks between drops."
+  },
+  {
+   "id": "knee-extension",
+   "name": "Knee extension, double leg",
+   "cat": "Knee",
+   "group": "knee-extension",
+   "gear": "machine",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "seated leg extensions",
+    "seated knee extensions"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "knee-extension-hold",
+   "name": "Knee extension hold",
+   "cat": "Knee",
+   "group": "knee-extension",
+   "gear": "machine",
+   "unit": "s",
+   "side": "leg",
+   "aka": [
+    "keiser seated knee ext hold"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "knee-extension-eccentric",
+   "name": "Knee extension, two up one down",
+   "cat": "Knee",
+   "group": "knee-extension",
+   "gear": "machine",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "seated knee ext two leg up, SL hold 3s then slow lower"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "tke",
+   "name": "Banded terminal knee extension",
+   "cat": "Knee",
+   "group": "tke",
+   "gear": "band",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "TKE",
+    "TKE banded"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "tke-quadruped",
+   "name": "Terminal knee extension, hands and feet",
+   "cat": "Knee",
+   "group": "tke",
+   "gear": "band",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "feet elevated TKE",
+    "SL QPed feet elevated TKE",
+    "tall plank SL TKE",
+    "Qped hold opp LE slide",
+    "elevated qped to wall step ups"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "bear-plank-rock",
+   "name": "Bear plank quad rock",
+   "cat": "Knee",
+   "group": "quad-iso",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "bear plank quad rocks",
+    "bear plank rocks",
+    "Qped elevated rock"
+   ],
+   "cue": "Knees just off the floor. Hold 10 s each way."
+  },
+  {
+   "id": "reverse-nordic",
+   "name": "Reverse Nordic",
+   "cat": "Knee",
+   "group": "quad-iso",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "rev nordic"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "sissy-squat",
+   "name": "Sissy squat",
+   "cat": "Knee",
+   "group": "quad-iso",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "sissy squats",
+    "sissy squat kneeling on toes"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "calf-raise-sl",
+   "name": "Single-leg calf raise",
+   "cat": "Calf and shin",
+   "group": "calf",
+   "gear": "dumbbell",
+   "unit": "reps",
+   "side": "leg",
+   "aka": [
+    "sl calf raises",
+    "SL calf raise, straight + bent knee"
+   ],
+   "cue": "Do the reps straight-leg, then bent-knee. Pause at the top."
+  },
+  {
+   "id": "calf-raise-bent-hold",
+   "name": "Bent-knee calf raise hold",
+   "cat": "Calf and shin",
+   "group": "calf",
+   "gear": "none",
+   "unit": "s",
+   "side": "leg",
+   "aka": [
+    "heel raise bent knee sl iso hold",
+    "bent knee calf raise"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "calf-press",
+   "name": "Calf press",
+   "cat": "Calf and shin",
+   "group": "calf",
+   "gear": "machine",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "calf press"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "tib-raise",
+   "name": "Tib raise",
+   "cat": "Calf and shin",
+   "group": "shin",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "tib raises"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "copenhagen-plank",
+   "name": "Copenhagen plank",
+   "cat": "Adductors",
+   "group": "adductor",
+   "gear": "bench",
+   "unit": "s",
+   "side": "side",
+   "aka": [
+    "copenhagen iso",
+    "copenhagen holds",
+    "side plank copenhagen holds"
+   ],
+   "cue": "Hips high, straight line from shoulder to ankle."
+  },
+  {
+   "id": "copenhagen-rotation",
+   "name": "Copenhagen plank, thread the needle",
+   "cat": "Adductors",
+   "group": "adductor",
+   "gear": "bench",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "coppenhagen foot on bench rotate through",
+    "copenhagen thread the needle"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "copenhagen-dip",
+   "name": "Copenhagen dip",
+   "cat": "Adductors",
+   "group": "adductor",
+   "gear": "bench",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "Copenhagen dips"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "bench-press",
+   "name": "Bench press",
+   "cat": "Push",
+   "group": "horizontal-push",
+   "gear": "barbell",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "bench press"
+   ],
+   "cue": "Shoulder blades pinned, feet planted, pause lightly on the chest."
+  },
+  {
+   "id": "db-bench-press",
+   "name": "Dumbbell bench press",
+   "cat": "Push",
+   "group": "horizontal-push",
+   "gear": "dumbbells",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "DB bench press",
+    "DB bench"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "db-bench-press-alternating",
+   "name": "Alternating or 1-arm dumbbell bench press",
+   "cat": "Push",
+   "group": "horizontal-push",
+   "gear": "dumbbells",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "db alt bench",
+    "1-arm DB bench"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "machine-chest-press",
+   "name": "Machine chest press",
+   "cat": "Push",
+   "group": "horizontal-push",
+   "gear": "machine",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "machine chest press"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "incline-press-machine",
+   "name": "Machine incline press",
+   "cat": "Push",
+   "group": "horizontal-push",
+   "gear": "machine",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "incline bench press machine"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "cable-fly",
+   "name": "Cable fly",
+   "cat": "Push",
+   "group": "horizontal-push",
+   "gear": "cable",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "cable fly"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "push-up",
+   "name": "Push-up",
+   "cat": "Push",
+   "group": "push-up",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "pushups",
+    "regular pushups",
+    "X1 slow push up"
+   ],
+   "cue": "Chest to fist height, body in one line."
+  },
+  {
+   "id": "push-up-decline",
+   "name": "Push-up, feet elevated",
+   "cat": "Push",
+   "group": "push-up",
+   "gear": "box",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "decline push ups"
+   ],
+   "cue": "Feet on a box or bench, ribs down."
+  },
+  {
+   "id": "push-up-incline",
+   "name": "Push-up, hands elevated",
+   "cat": "Push",
+   "group": "push-up",
+   "gear": "bar",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "incline pushups (low bar)"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "push-up-tricep",
+   "name": "Tricep push-up",
+   "cat": "Push",
+   "group": "push-up",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "tricep pushups"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "push-up-diamond",
+   "name": "Diamond push-up",
+   "cat": "Push",
+   "group": "push-up",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "diamond pushups",
+    "cobra diamond push ups"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "push-up-wide",
+   "name": "Wide push-up",
+   "cat": "Push",
+   "group": "push-up",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "wide pushups"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "push-up-uneven",
+   "name": "Uneven push-up to side plank",
+   "cat": "Push",
+   "group": "push-up",
+   "gear": "none",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "uneven push up to side plank"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "push-up-diver",
+   "name": "Diver push-up",
+   "cat": "Push",
+   "group": "push-up",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "diver push ups"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "pike-push-up",
+   "name": "Pike push-up",
+   "cat": "Push",
+   "group": "vertical-push",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "pike push ups"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "landmine-press",
+   "name": "Half-kneeling landmine press",
+   "cat": "Push",
+   "group": "vertical-push",
+   "gear": "landmine",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "landmine press",
+    "light landmine press"
+   ],
+   "cue": "Squeeze the down-side glute, ribs down, press up and forward."
+  },
+  {
+   "id": "push-press",
+   "name": "Dumbbell push press",
+   "cat": "Push",
+   "group": "vertical-push",
+   "gear": "dumbbells",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "push press",
+    "DB push press"
+   ],
+   "cue": "Short dip, drive with the legs, lock out overhead."
+  },
+  {
+   "id": "overhead-press",
+   "name": "Overhead press",
+   "cat": "Push",
+   "group": "vertical-push",
+   "gear": "barbell",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "OHP"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "lateral-raise",
+   "name": "Lateral raise",
+   "cat": "Push",
+   "group": "shoulder-isolation",
+   "gear": "dumbbells",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "lateral raises"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "rear-delt-raise",
+   "name": "Rear delt raise, floor",
+   "cat": "Push",
+   "group": "shoulder-isolation",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "rear delt raise",
+    "palms down rear fly",
+    "palms facing head rear fly",
+    "palms toward feet rear fly"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "y-raise",
+   "name": "Y raise, floor",
+   "cat": "Push",
+   "group": "shoulder-isolation",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "palms facing Y raise",
+    "palms down Y raise"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "reverse-snow-angel",
+   "name": "Reverse snow angel",
+   "cat": "Push",
+   "group": "shoulder-isolation",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "reverse snow angel",
+    "palms up sweep"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "handstand",
+   "name": "Handstand practice",
+   "cat": "Push",
+   "group": "vertical-push",
+   "gear": "none",
+   "unit": "min",
+   "side": "",
+   "aka": [
+    "handstand practice"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "chin-up",
+   "name": "Chin-up, strict",
+   "cat": "Pull",
+   "group": "vertical-pull",
+   "gear": "bar",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "chin-ups",
+    "chin ups"
+   ],
+   "cue": "Full hang to chin over bar. No kipping, no grinding."
+  },
+  {
+   "id": "chin-up-band",
+   "name": "Chin-up, band-assisted",
+   "cat": "Pull",
+   "group": "vertical-pull",
+   "gear": "bar and band",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "banded chin ups",
+    "red band chin-ups",
+    "chin-ups w yellow band"
+   ],
+   "cue": "Same form as strict reps. Full hang every time."
+  },
+  {
+   "id": "chin-up-negative",
+   "name": "Chin-up negative",
+   "cat": "Pull",
+   "group": "vertical-pull",
+   "gear": "bar",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "chin up negatives",
+    "pull up negatives",
+    "eccentric pull-ups"
+   ],
+   "cue": "Step or jump up, then take 5 s to lower."
+  },
+  {
+   "id": "pull-up",
+   "name": "Pull-up",
+   "cat": "Pull",
+   "group": "vertical-pull",
+   "gear": "bar",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "pull ups",
+    "neutral grip pull ups"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "pull-up-band",
+   "name": "Pull-up, band-assisted",
+   "cat": "Pull",
+   "group": "vertical-pull",
+   "gear": "bar and band",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "pull-ups (assisted w med band)",
+    "pull ups w light band"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "dead-hang",
+   "name": "Dead hang",
+   "cat": "Pull",
+   "group": "vertical-pull",
+   "gear": "bar",
+   "unit": "s",
+   "side": "",
+   "aka": [
+    "dead hang (overhand grip)"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "lat-pulldown",
+   "name": "Lat pulldown",
+   "cat": "Pull",
+   "group": "vertical-pull",
+   "gear": "cable",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "lat pulldowns",
+    "wide lat pulldown"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "lat-pulldown-close",
+   "name": "Lat pulldown, close neutral grip",
+   "cat": "Pull",
+   "group": "vertical-pull",
+   "gear": "cable",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "close grip palms facing face lat pulldowns"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "db-row",
+   "name": "1-arm dumbbell row",
+   "cat": "Pull",
+   "group": "row",
+   "gear": "dumbbell",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "half kneeling 1-arm DB row",
+    "1-arm DB row"
+   ],
+   "cue": "Pull to the hip. Keep your torso still."
+  },
+  {
+   "id": "barbell-row",
+   "name": "Barbell row",
+   "cat": "Pull",
+   "group": "row",
+   "gear": "barbell",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "small barbell row"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "chest-supported-row",
+   "name": "Chest-supported row",
+   "cat": "Pull",
+   "group": "row",
+   "gear": "dumbbells",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "chest supported rows"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "cable-row",
+   "name": "Cable row",
+   "cat": "Pull",
+   "group": "row",
+   "gear": "cable",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "cable rows"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "cable-row-1-arm",
+   "name": "1-arm cable row",
+   "cat": "Pull",
+   "group": "row",
+   "gear": "cable",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "cable row (SA)"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "landmine-row",
+   "name": "Landmine row",
+   "cat": "Pull",
+   "group": "row",
+   "gear": "landmine",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "landmine row"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "inverted-row",
+   "name": "Inverted row",
+   "cat": "Pull",
+   "group": "row",
+   "gear": "bar",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "rows (hanging under high bar)",
+    "inverted rows",
+    "table or towel rows"
+   ],
+   "cue": "Body in one line, chest to the bar."
+  },
+  {
+   "id": "face-pull",
+   "name": "Face pull",
+   "cat": "Pull",
+   "group": "row",
+   "gear": "band",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "face pulls"
+   ],
+   "cue": "Pull to your eyes, thumbs back."
+  },
+  {
+   "id": "biceps-curl",
+   "name": "Dumbbell biceps curl",
+   "cat": "Arms",
+   "group": "biceps",
+   "gear": "dumbbells",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "alt db curls",
+    "alt biceps curl"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hammer-curl",
+   "name": "Hammer curl, cross-body",
+   "cat": "Arms",
+   "group": "biceps",
+   "gear": "dumbbells",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "alt cross body hammer curls",
+    "DB hammer curls"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "preacher-curl",
+   "name": "Preacher curl",
+   "cat": "Arms",
+   "group": "biceps",
+   "gear": "machine",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "preacher curls"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "curl-7s",
+   "name": "Biceps 7s",
+   "cat": "Arms",
+   "group": "biceps",
+   "gear": "barbell",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "7s biceps",
+    "small BB bicep 7s"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "band-curl",
+   "name": "Band biceps curl",
+   "cat": "Arms",
+   "group": "biceps",
+   "gear": "band",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "banded bicep curls",
+    "small band bicep curls"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "triceps-pushdown",
+   "name": "Triceps pushdown, straight bar",
+   "cat": "Arms",
+   "group": "triceps",
+   "gear": "cable",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "straight bar tricep pushdowns"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "triceps-pushdown-cross",
+   "name": "1-arm cross-body triceps pushdown",
+   "cat": "Arms",
+   "group": "triceps",
+   "gear": "cable",
+   "unit": "reps",
+   "side": "arm",
+   "aka": [
+    "cross body tricep pushdowns",
+    "single arm cross body tricep pushdown",
+    "one arm cross body tricep push"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "band-pushdown",
+   "name": "Band triceps pushdown",
+   "cat": "Arms",
+   "group": "triceps",
+   "gear": "band",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "banded tricep pushdowns"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "overhead-triceps",
+   "name": "Overhead triceps extension",
+   "cat": "Arms",
+   "group": "triceps",
+   "gear": "cable or dumbbell",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "overhead tricep press",
+    "overhead tricep ext"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "dip",
+   "name": "Bench dip",
+   "cat": "Arms",
+   "group": "triceps",
+   "gear": "bench",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "tricep dips",
+    "dips",
+    "X1 slow dip"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hanging-knee-raise",
+   "name": "Hanging knee raise",
+   "cat": "Core and carries",
+   "group": "leg-raise",
+   "gear": "bar",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "hanging knee raises"
+   ],
+   "cue": "No swing. Curl the hips up at the top."
+  },
+  {
+   "id": "hanging-leg-raise",
+   "name": "Hanging leg raise",
+   "cat": "Core and carries",
+   "group": "leg-raise",
+   "gear": "bar",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "hanging leg raises",
+    "leg raises"
+   ],
+   "cue": "No swing. Lower slowly."
+  },
+  {
+   "id": "supported-leg-raise",
+   "name": "Forearm-supported leg raise",
+   "cat": "Core and carries",
+   "group": "leg-raise",
+   "gear": "station",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "upright elbow leg raises",
+    "back/forearm supported straight leg lift",
+    "back and forearm supported alt knee raises"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "lying-leg-raise",
+   "name": "Lying leg raise",
+   "cat": "Core and carries",
+   "group": "leg-raise",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "leg raises 45 deg above head"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "flag-up",
+   "name": "Flag-up on slant board",
+   "cat": "Core and carries",
+   "group": "leg-raise",
+   "gear": "bench",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "flag ups"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "around-the-world",
+   "name": "Hanging around the world",
+   "cat": "Core and carries",
+   "group": "leg-raise",
+   "gear": "bar",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "around the world"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "ab-wheel",
+   "name": "Ab wheel from knees",
+   "cat": "Core and carries",
+   "group": "anti-extension",
+   "gear": "ab wheel",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "Ab wheel"
+   ],
+   "cue": "Ribs tucked. Only go as far as your back stays flat."
+  },
+  {
+   "id": "plank",
+   "name": "Plank",
+   "cat": "Core and carries",
+   "group": "anti-extension",
+   "gear": "none",
+   "unit": "s",
+   "side": "",
+   "aka": [
+    "30s plank",
+    "1min plank"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "plank-saw",
+   "name": "Plank saw",
+   "cat": "Core and carries",
+   "group": "anti-extension",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "plank saw"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "plank-walk-in",
+   "name": "Plank walk-in",
+   "cat": "Core and carries",
+   "group": "anti-extension",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "plank walk in"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hollow-hold",
+   "name": "Hollow hold",
+   "cat": "Core and carries",
+   "group": "anti-extension",
+   "gear": "none",
+   "unit": "s",
+   "side": "",
+   "aka": [
+    "hollow hold",
+    "8s hold"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "dead-bug",
+   "name": "Dead bug",
+   "cat": "Core and carries",
+   "group": "anti-extension",
+   "gear": "none",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "dead bugs w ball"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "v-snap",
+   "name": "V-snap",
+   "cat": "Core and carries",
+   "group": "flexion",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "v snaps",
+    "v-snaps"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "tuck-up",
+   "name": "Tuck-up",
+   "cat": "Core and carries",
+   "group": "flexion",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "tuck ups"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "flutter-kick",
+   "name": "Flutter kick",
+   "cat": "Core and carries",
+   "group": "flexion",
+   "gear": "none",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "flutter kicks",
+    "butterflies"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hollow-rock",
+   "name": "Hollow rock",
+   "cat": "Core and carries",
+   "group": "flexion",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "rocks"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "cable-crunch",
+   "name": "Kneeling cable crunch",
+   "cat": "Core and carries",
+   "group": "flexion",
+   "gear": "cable",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "kneeling cable crunches"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "ball-crunch",
+   "name": "Crunch over ball, legs up",
+   "cat": "Core and carries",
+   "group": "flexion",
+   "gear": "ball",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "legs up 90 against wall, ball under mid back, slow crunches"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "bicycle-crunch",
+   "name": "Bicycle crunch",
+   "cat": "Core and carries",
+   "group": "flexion",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "bicycle crunches"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "russian-twist",
+   "name": "Russian twist",
+   "cat": "Core and carries",
+   "group": "rotation",
+   "gear": "dumbbell",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "Russian twists"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "cable-chop",
+   "name": "Cable chop",
+   "cat": "Core and carries",
+   "group": "rotation",
+   "gear": "cable",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "cable chop"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "pallof-press",
+   "name": "Pallof press",
+   "cat": "Core and carries",
+   "group": "anti-rotation",
+   "gear": "cable",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "Pallof press"
+   ],
+   "cue": "Press straight out and don’t let it turn you."
+  },
+  {
+   "id": "side-plank",
+   "name": "Side plank",
+   "cat": "Core and carries",
+   "group": "side-core",
+   "gear": "none",
+   "unit": "s",
+   "side": "side",
+   "aka": [
+    "side plank w opp leg up"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "side-plank-lift",
+   "name": "Side plank lift",
+   "cat": "Core and carries",
+   "group": "side-core",
+   "gear": "none",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "side plank lift"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "farmer-carry",
+   "name": "Farmer carry",
+   "cat": "Core and carries",
+   "group": "carry",
+   "gear": "kettlebells",
+   "unit": "m",
+   "side": "",
+   "aka": [
+    "farmer carry"
+   ],
+   "cue": "Tall, shoulders down, short quick steps."
+  },
+  {
+   "id": "suitcase-carry",
+   "name": "Suitcase carry",
+   "cat": "Core and carries",
+   "group": "carry",
+   "gear": "kettlebell",
+   "unit": "m",
+   "side": "side",
+   "aka": [
+    "suitcase carry"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "bear-crawl",
+   "name": "Bear crawl",
+   "cat": "Core and carries",
+   "group": "crawl",
+   "gear": "none",
+   "unit": "m",
+   "side": "",
+   "aka": [
+    "bear crawl"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "bear-crawl-pull-through",
+   "name": "Bear crawl with kettlebell pull-through",
+   "cat": "Core and carries",
+   "group": "crawl",
+   "gear": "kettlebell",
+   "unit": "lap",
+   "side": "",
+   "aka": [
+    "bear crawls with kbell pull through",
+    "bear walks w kb pull thru"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "lizard-crawl",
+   "name": "Lizard crawl",
+   "cat": "Core and carries",
+   "group": "crawl",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "lizard crawls",
+    "salamander crawls"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "stretching",
+   "name": "General stretching",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "min",
+   "side": "",
+   "aka": [
+    "stretching",
+    "stretches",
+    "brief stretching",
+    "stretching etc"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "worlds-greatest-stretch",
+   "name": "World's greatest stretch",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "worlds greatest stretch"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "triangle-stretch",
+   "name": "Triangle stretch",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "s",
+   "side": "side",
+   "aka": [
+    "triangle"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "cat-cow",
+   "name": "Cat-cow",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "cat cow",
+    "cat caws",
+    "cat cows"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hip-90-90",
+   "name": "90/90 hips",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "90-90s",
+    "90/90 hips"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "reach-over-90-90",
+   "name": "90/90 seated reach-over",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "90/90 seated back reach overs"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "breathing-90-90",
+   "name": "90/90 breathing",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "90/90 breathing"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "couch-stretch",
+   "name": "Couch stretch",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "s",
+   "side": "side",
+   "aka": [
+    "couch stretch"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "adductor-rockback",
+   "name": "Adductor rockback",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "adductor rockbacks",
+    "abductor rock backs"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hip-rotation-kneeling",
+   "name": "Hip rotation to kneeling stretch",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "hip rotations to forward kneeling stretch"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "straight-leg-arc",
+   "name": "Seated straight-leg arc",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "seated straight leg arcs"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "ankle-dorsiflexion",
+   "name": "Ankle dorsiflexion, seated",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "seated ankle dorsiflexion"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "ankle-dorsiflexion-kneeling",
+   "name": "Ankle dorsiflexion, kneeling stretch",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "s",
+   "side": "",
+   "aka": [
+    "fwd kneeling stretch ankle dorsiflexion"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "t-spine-rotation",
+   "name": "T-spine rotation",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "reps",
+   "side": "side",
+   "aka": [
+    "t spine rotations",
+    "kneeling T-spine rotations",
+    "thoracic rotations",
+    "thread needle to t-rotation"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "twisted-glute-stretch",
+   "name": "Twisted glute stretch",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "s",
+   "side": "side",
+   "aka": [
+    "twisted glute"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "downward-dog-cobra",
+   "name": "Downward dog to cobra",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "downward dog to cobra",
+    "downward dog/cobra/childs pose",
+    "downward dog toe touches and kick thru"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "vinyasa-flow",
+   "name": "Vinyasa flow",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "min",
+   "side": "",
+   "aka": [
+    "vinyasa flow"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "kneeling-lean-stretch",
+   "name": "Kneeling front lean stretch",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "s",
+   "side": "",
+   "aka": [
+    "kneeling front lean stretch"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "shoulder-rope-stretch",
+   "name": "Shoulder stretch with rope",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "rope",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "shoulder stretch w rope"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "hamstring-scoop",
+   "name": "Hamstring scoop",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "hamstring scoops"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "frankenstein",
+   "name": "Frankenstein walk",
+   "cat": "Mobility",
+   "group": "mobility",
+   "gear": "none",
+   "unit": "reps",
+   "side": "",
+   "aka": [
+    "frankensteins"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "run-easy",
+   "name": "Easy run",
+   "cat": "Running and cardio",
+   "group": "run",
+   "gear": "none",
+   "unit": "min",
+   "side": "",
+   "aka": [
+    "1 mi warm up",
+    "easy run",
+    "warm-up jog",
+    "cool-down"
+   ],
+   "cue": "Fully conversational."
+  },
+  {
+   "id": "run-threshold",
+   "name": "Threshold run",
+   "cat": "Running and cardio",
+   "group": "run",
+   "gear": "none",
+   "unit": "min",
+   "side": "",
+   "aka": [
+    "threshold intervals",
+    "ran threshold"
+   ],
+   "cue": "Comfortably hard: a few words at a time."
+  },
+  {
+   "id": "run-mile",
+   "name": "Mile, timed",
+   "cat": "Running and cardio",
+   "group": "run",
+   "gear": "none",
+   "unit": "time",
+   "side": "",
+   "aka": [
+    "mile"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "run-5k",
+   "name": "5K, timed",
+   "cat": "Running and cardio",
+   "group": "run",
+   "gear": "none",
+   "unit": "time",
+   "side": "",
+   "aka": [
+    "5K"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "soccer",
+   "name": "Pickup soccer",
+   "cat": "Running and cardio",
+   "group": "cardio",
+   "gear": "none",
+   "unit": "min",
+   "side": "",
+   "aka": [
+    "soccer"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "bike",
+   "name": "Easy bike",
+   "cat": "Running and cardio",
+   "group": "cardio",
+   "gear": "bike",
+   "unit": "min",
+   "side": "",
+   "aka": [
+    "long bike",
+    "easy bike / walk"
+   ],
+   "cue": ""
+  },
+  {
+   "id": "barrys",
+   "name": "Barry's lower body class",
+   "cat": "Running and cardio",
+   "group": "cardio",
+   "gear": "class",
+   "unit": "min",
+   "side": "",
+   "aka": [
+    "barry's lower body"
+   ],
+   "cue": ""
+  }
+ ]
+}
