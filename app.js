@@ -185,8 +185,9 @@ function ramp(i) {
   }
   return out;
 }
-/* Logged warm-ups live in i.warm. Steps still to do come from today's working weight, so they follow any change to it. */
-const warmups = i => { const done = (i.warm || []).map(x => ({ ...x, done: true })), top = done.at(-1)?.w ?? -1; return [...done, ...ramp(i).filter(x => x.w > top && !(x.bar && done.some(d => d.bar)))]; };
+/* Logged warm-ups live in i.warm. Steps still to do come from today's working weight, so they follow any change to it.
+   Each step has fewer reps than the one before, so only steps past the last logged one are left. */
+const warmups = i => { const done = (i.warm || []).map(x => ({ ...x, done: true })), last = done.at(-1); return [...done, ...ramp(i).filter(x => !last || (x.w > last.w && x.v < last.v))]; };
 
 /* ---------- Plan ---------- */
 const planDays = () => Object.values(db.plan).filter(p => !p.deleted).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
