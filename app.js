@@ -659,7 +659,10 @@ const acts = {
     const s = current()[0], n = s.items.reduce((a, i) => a + doneSets(i).length, 0), left = s.items.filter(i => !settled(i) && !i.opt).length;
     openSheet(`<h2>Finish ${esc(s.title)}?</h2><p>${n} ${n === 1 ? 'set' : 'sets'} logged.${left ? ` ${left} ${left === 1 ? 'exercise isn’t' : 'exercises aren’t'} complete, and that’s fine.` : ''}</p><div class="stack"><textarea class="field" id="snote" placeholder="How did it go? Anything sore?" aria-label="Workout note">${esc(s.note)}</textarea>${n ? '<button class="btn" data-act="finished">Save workout</button>' : ''}<button class="btn line" data-act="close">Keep going</button><button class="link" data-act="discard">Discard this workout</button></div>`);
   },
-  async finished() { const s = current()[0]; s.note = $('#snote').value.trim(); s.status = 'done'; stopRest(s); s.finishedAt = new Date().toISOString(); await saveSession(s); closeSheet(); go('#today'); toast('Workout saved'); },
+  async finished() { const s = current()[0]; s.note = $('#snote').value.trim(); s.status = 'done'; stopRest(s); s.finishedAt = new Date().toISOString(); await saveSession(s); closeSheet(); go('#today');
+    /* One tap to back up while it's fresh. The share sheet needs a tap, so this asks rather than saving by itself. */
+    toast('Workout saved. Back it up?', 'Back up', exportData, 10000);
+  },
   async discard() { const s = current()[0]; s.deleted = true; s.status = 'discarded'; await saveSession(s); closeSheet(); go('#today'); toast('Discarded', 'Undo', async () => { s.deleted = false; s.status = 'active'; await saveSession(s); go('#log/' + s.id); }); },
   async delete(b) { const s = db.sessions[b.dataset.id]; s.deleted = true; await saveSession(s); go('#history'); toast('Deleted', 'Undo', async () => { s.deleted = false; await saveSession(s); render(); }); },
   editlog(b) { quick = false; openItem = null; go('#log/' + b.dataset.id); },
@@ -695,7 +698,8 @@ const acts = {
     Object.assign(e, { name, cat: $('#xc').value || 'My exercises', unit: val('unit') || 'reps', side: val('side') });
     await db.put('exercises', touch(e)); closeSheet(); search = ''; go('#exercise/' + e.id); toast(b.dataset.id ? 'Saved' : 'Added ' + name);
   },
-  toastact() { const f = toastFn; hideToast(); f?.(); }
+  /* Not hideToast(): that is a quiet moment for an update, and the app must not reload while the action runs. */
+  toastact() { const f = toastFn; clearTimeout(toastT); $('#toast').classList.remove('show'); f?.(); }
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
@@ -728,7 +732,7 @@ document.addEventListener('change', async e => {
 /* ---------- Toast, bar, timer, router ---------- */
 let toastT, toastFn;
 const hideToast = () => { $('#toast').classList.remove('show'); applyUpdate(); };
-function toast(msg, label, fn) { toastFn = fn; $('#toast').innerHTML = esc(msg) + (label ? `<button data-act="toastact">${esc(label)}</button>` : ''); $('#toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(hideToast, label ? 7000 : 3000); }
+function toast(msg, label, fn, ms) { toastFn = fn; $('#toast').innerHTML = esc(msg) + (label ? `<button data-act="toastact">${esc(label)}</button>` : ''); $('#toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(hideToast, ms || (label ? 7000 : 3000)); }
 const bar = h => { $('#bar').innerHTML = `<div class="in">${h}</div>`; };
 let beeped = '';
 function tickRest() {

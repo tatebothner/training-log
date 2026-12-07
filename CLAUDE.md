@@ -60,6 +60,8 @@ The first live copy counts as `1.0.0`; there is no tag for it.
 
 ## Roadmap, in order
 
-Done in `v1.1.0`: rest timer, warm-up sets, purple for upper B, X to close pop-ups, automatic updates, plate calculator, your own exercises, progress per lift (notes imported as text are read with `readRaw()` when the numbers have a unit, shown as hollow dots, and listed when unclear).
+Done in `v1.1.0`: rest timer, warm-up sets, purple for upper B, X to close pop-ups, automatic updates, plate calculator, your own exercises, progress per lift (notes imported as text are read with `readRaw()` when the numbers have a unit, shown as hollow dots, and listed when unclear), one-tap backup after each workout.
 
-1. Automatic backup when the phone is online. Needs a decision first: where backups go and how the phone signs in. A public static site cannot hold a secret key, and iPhone web apps cannot sync while closed
+Nothing queued. Add the next ideas here, in order.
+
+Decided: backups stay on the phone's share sheet (Save to Files, iCloud Drive), offered with one tap after each saved workout. A public static site cannot hold a secret key and iPhone web apps cannot sync while closed, so there is no automatic upload.
