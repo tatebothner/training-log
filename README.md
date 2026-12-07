@@ -22,7 +22,7 @@ While you train:
 Around it:
 - **Plan.** The training block, day by day. Edit or move a day, change sets and reps, or skip it. Editing the plan never changes a workout you've logged.
 - **History.** Every workout, with the sets, effort and notes.
-- **Exercises.** About 260 standard exercises, plus your own. Each one charts your progress: heaviest set, best reps, seconds or distance.
+- **Exercises.** About 260 standard exercises, plus your own. Lifts you load, distances and timed holds chart your progress, with bests, an estimated 1-rep max and your max sets. Every exercise lists its past workouts.
 - **Backup.** After each workout, one tap saves a copy to Files or iCloud Drive. Load it back on any phone.
 - **Updates itself.** A new version downloads in the background and switches on at a quiet moment, never mid-workout.
 
@@ -67,7 +67,7 @@ Tests:
 
 Branches:
 - `main` is live: GitHub Pages publishes it.
-- `dev` collects finished features. Build each one on `feature/<name>` from `dev`.
+- `dev` collects finished features. Build each one on `feature/<name>` from `dev`, with a pull request into `dev`. Each release is a pull request from `dev` into `main`.
 
 Each release to `main` raises `VERSION` in `sw.js` and gets a `v<VERSION>` tag and a GitHub Release. [CLAUDE.md](CLAUDE.md) has the full steps and the rules for changing the app.
 
