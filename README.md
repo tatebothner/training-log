@@ -1,37 +1,76 @@
 # Training Log
 
-A personal workout log that runs on a phone and works with no signal. Plain HTML, CSS and JavaScript: no frameworks, no build step, no accounts, no trackers.
+A workout log for the gym floor. It runs on an iPhone from the home screen, works with no signal, and keeps every workout on the phone.
 
-- **Today** shows the next planned workout. Tap a plate to log a set. Tap the numbers to change them.
-- **Plan** holds the training block. Editing a planned day never changes what was logged, and logging never changes the plan.
-- **History** and **Exercises** show past workouts and a library of standardized exercises.
+**Open it:** [tatebothner.github.io/training-log](https://tatebothner.github.io/training-log/)
 
-## Where the data lives
+Built for tired hands between sets: big buttons, few taps, sensible defaults. Plain HTML, CSS and JavaScript, with no framework, no build step, no accounts and no trackers.
 
-Workouts are stored in the browser's IndexedDB on the phone and are never uploaded. Use **Backup** in the app to save a copy. This repo holds only the app and generic exercise names; `.gitignore` blocks training files from being committed by accident.
+## What it does
 
-## Put it online with GitHub Pages
+**Today** shows the next planned workout. Tap Start, then tap the round plate beside each set to log it.
 
-1. Settings → Pages → Deploy from a branch → `main`, `/ (root)`.
-2. Open the published link in Safari on the phone, then Share → Add to Home Screen.
-3. Open it from the home screen icon (not Safari) and load your training file there.
+While you train:
+- **Rest timer.** Starts after each set and beeps when it's time to go. The time suits the lift: 3:00 for squats and deadlifts, less for smaller lifts. Tap **Rest** to pick your own.
+- **Warm-ups.** Barbell lifts ramp up from the empty bar to the day's weight, rounded to plates you can load.
+- **Plates per side.** Every barbell set says what to put on the bar, in kg or lb.
+- **Max sets.** Plan a set as "as many reps as you can" and log what you got. It reads "7 (max)" in History.
+- **Change the workout as you go.** **Edit list** lets you drag exercises into a new order, swap one for another, or remove one.
+- **Short on time** hides everything but the main work.
+- **How did it feel?** Easy, Good or Hard after each exercise, so the next session can go up or hold.
 
-## Change it
+Around it:
+- **Plan.** The training block, day by day. Edit or move a day, change sets and reps, or skip it. Editing the plan never changes a workout you've logged.
+- **History.** Every workout, with the sets, effort and notes.
+- **Exercises.** About 260 standard exercises, plus your own. Each one charts your progress: heaviest set, best reps, seconds or distance.
+- **Backup.** After each workout, one tap saves a copy to Files or iCloud Drive. Load it back on any phone.
+- **Updates itself.** A new version downloads in the background and switches on at a quiet moment, never mid-workout.
 
-Edit the files, raise `VERSION` in `sw.js`, and push. The app offers the update the next time it opens online.
+## Your data
 
-Run it locally with `python3 -m http.server` and open `http://localhost:8000`. Open `http://localhost:8000/tests.html` to run the checks; every one should pass.
+Workouts are stored on the phone, in the browser's own storage (IndexedDB). Nothing is uploaded, and this repo holds only the app and generic exercise names. `.gitignore` blocks training files and backups from being committed by accident.
 
-## Data model
+Back up regularly: deleting the home screen app can delete its data.
+
+## Put it on an iPhone
+
+1. In GitHub, open Settings, then Pages, and deploy from the `main` branch, `/ (root)`.
+2. Open the Pages link in Safari, tap Share, then **Add to Home Screen**.
+3. Open it from the home screen icon (not from Safari), and load your training file from **Backup**.
+
+## The training file
+
+A plan comes in as a JSON file, loaded from **Backup**. A backup is the same format: plan, workouts, your own exercises and settings.
 
 | Record | Holds |
 | --- | --- |
-| `plan` | One planned day: date, session type, exercises with target sets. `orig` keeps the first version if it was edited |
-| `sessions` | One workout: date, `planId`, exercises with `target` and logged `sets`, effort rating, notes |
-| `exercises` | Custom exercises added in the app. The built-in library is `data/exercises.json` |
+| `plan` | One planned day: date, session type, and exercises with target sets. A set with no reps is a max set. `orig` keeps the first version if the day was edited |
+| `sessions` | One workout: date, `planId`, exercises with their `target` and logged `sets`, effort and notes |
+| `exercises` | Exercises you added. The built-in library is `data/exercises.json` |
 
-Weights are stored in kg. An exercise logged in pounds has `lb: true`, which only changes how it is shown and entered.
+- Weights are stored in kg. `lb: true` on an exercise only changes how it is shown and entered.
+- Every record has a stable `id` and an `updatedAt` time. Loading a file merges by `id`, and the newer copy wins.
 
-Every record has a stable `id` and an `updatedAt` time, so sync can be added later. Importing merges by `id`, and the newest copy wins.
+## Work on it
 
-Fonts: Barlow, SIL Open Font License (`fonts/OFL.txt`).
+Run it locally, then open [localhost:8000](http://localhost:8000):
+
+```bash
+python3 -m http.server
+```
+
+Hard refresh after each edit.
+
+Tests:
+- **Checks:** open [localhost:8000/tests.html](http://localhost:8000/tests.html). Every check must pass. They only read, so they're safe to open on the phone.
+- **Offline and updates:** `./test-updates.sh` runs the app in headless Google Chrome. It checks that the offline copy installs, a new version switches on by itself, it waits during a workout, and the app opens with no network.
+
+Branches:
+- `main` is live: GitHub Pages publishes it.
+- `dev` collects finished features. Build each one on `feature/<name>` from `dev`.
+
+Each release to `main` raises `VERSION` in `sw.js` and gets a `v<VERSION>` tag and a GitHub Release. [CLAUDE.md](CLAUDE.md) has the full steps and the rules for changing the app.
+
+## Credits
+
+Fonts: Barlow and Barlow Semi Condensed, SIL Open Font License (`fonts/OFL.txt`).
