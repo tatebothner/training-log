@@ -9,7 +9,7 @@ Act as a professional trainer when making product decisions. The app is used mid
 - `main` is live. GitHub Pages publishes it, and the phone runs it.
 - `dev` collects finished features.
 - Build each feature on `feature/<name>` branched from `dev`. Merge to `dev` when approved, then `dev` to `main` to release.
-- Publish every release to `main` as a version: tag the `main` commit `v<VERSION>`, matching `VERSION` in `sw.js`, and create a GitHub Release with short plain-language notes on what changed since the last one. `VERSION` is `major.minor.patch`: raise patch for fixes only, minor for new features, major only if old backups or saved data stop opening (which the rules below forbid). The first live copy counts as `1.0.0`; the rest timer release is `v1.1.0`.
+- Every release to `main` is a numbered version with a tag and a GitHub Release. Follow **Release** below.
 - One feature at a time. Before any push, list exactly what will be pushed and wait for a yes. For a release, that list includes the tag and the GitHub Release.
 
 ## Rules
@@ -29,16 +29,38 @@ Act as a professional trainer when making product decisions. The app is used mid
 - `styles.css`: plate colors mark session types (red lower A, blue upper A, yellow runs, green lower B, purple upper B, steel for anything else)
 - `data/exercises.json`: 259 standardized exercises. `group` drives swap suggestions, `aka` drives search
 - `sw.js`: offline copy of the app
+- `tests.html` and `tests.js`: checks for the app's calculations. Not part of the offline copy
 
-## Try it
+## Try it and test it
 
-`python3 -m http.server`, then open `http://localhost:8000`. Hard refresh after edits. Check a phone-sized window, light and dark, with the network off. There is no test suite in the repo yet.
+`python3 -m http.server`, then open `http://localhost:8000`. Hard refresh after edits.
+
+- **Checks:** open `http://localhost:8000/tests.html`. Every check must pass. Add checks with every feature and fix. The page loads the real `app.js` but must stay read-only: never call `db.put`, `setMeta`, or an import that succeeds, because on GitHub Pages it shares storage with the real log.
+- **By hand,** at phone size, in light and dark: the screens a change touches, plus a full workout (start from the plan, log sets, finish, see it in History).
+
+## Release
+
+Releasing `dev` to `main`, in this order:
+
+1. **Everything is on `dev`.** Each feature was reviewed and approved on its own branch first.
+2. **Pick the version.** `VERSION` in `sw.js` is `major.minor.patch`, compared with what is live: patch for fixes only, minor if anything new was added, major only if old backups or saved data would stop opening (the rules forbid that). Raise it once per release, however many features it holds. Add any new file the app needs offline to `FILES`.
+3. **Test the exact commit to be released,** with a fresh browser profile or port so old test data can't hide a problem:
+   - `tests.html` shows every check passing.
+   - A full workout from the plan: warm-ups, rest timer, a unit switch, finish, History.
+   - Backup: save one, load it back, and load a backup from the live version. Old files must still open.
+   - Light and dark mode, phone-sized window, each session color.
+   - Offline: the in-app browser can't run the offline worker, so check it in Chrome (DevTools, Application, Service Workers, Offline) or on the phone after release.
+4. **List the release and wait for a yes:** the commits going to `main`, the tag, and the release notes.
+5. **Ship it:** fast-forward `main` to `dev` and push, then tag that commit `v<VERSION>` (annotated) and push the tag, then `gh release create v<VERSION>` with short notes in plain American English: what's new, what's fixed, anything to check on the phone.
+6. **On the phone:** open the app online, tap Update when it offers, and check that the new version works with your real log.
+
+The first live copy counts as `1.0.0`; there is no tag for it.
 
 ## Roadmap, in order
 
-1. Rest timer: built on `feature/rest-timer`, waiting for review
-2. Warm-up sets: ramp up to the day's working weight
-3. Plate calculator: plates per side, kg and lb
-4. Add your own exercises from the Exercises tab, with category, unit and per-side. Creating one by name already works while logging
-5. Progress view: a chart per lift, and baseline tests against retests. Imported workouts hold text in `raw`, not structured sets, so decide how to chart them
-6. Automatic backup when the phone is online. Needs a decision first: where backups go and how the phone signs in. A public static site cannot hold a secret key, and iPhone web apps cannot sync while closed
+Done in `v1.1.0`: rest timer, warm-up sets, purple for upper B, X to close pop-ups.
+
+1. Plate calculator: plates per side, kg and lb
+2. Add your own exercises from the Exercises tab, with category, unit and per-side. Creating one by name already works while logging
+3. Progress view: a chart per lift, and baseline tests against retests. Imported workouts hold text in `raw`, not structured sets, so decide how to chart them
+4. Automatic backup when the phone is online. Needs a decision first: where backups go and how the phone signs in. A public static site cannot hold a secret key, and iPhone web apps cannot sync while closed
