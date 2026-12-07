@@ -30,12 +30,14 @@ Act as a professional trainer when making product decisions. The app is used mid
 - `data/exercises.json`: 259 standardized exercises. `group` drives swap suggestions, `aka` drives search
 - `sw.js`: offline copy of the app
 - `tests.html` and `tests.js`: checks for the app's calculations. Not part of the offline copy
+- `test-updates.sh`: checks the offline copy and automatic updates in headless Chrome
 
 ## Try it and test it
 
 `python3 -m http.server`, then open `http://localhost:8000`. Hard refresh after edits.
 
 - **Checks:** open `http://localhost:8000/tests.html`. Every check must pass. Add checks with every feature and fix. The page loads the real `app.js` but must stay read-only: never call `db.put`, `setMeta`, or an import that succeeds, because on GitHub Pages it shares storage with the real log.
+- **Updates and offline:** `./test-updates.sh` (needs Google Chrome). Run it whenever `sw.js` or the update code in `app.js` changes, and before every release.
 - **By hand,** at phone size, in light and dark: the screens a change touches, plus a full workout (start from the plan, log sets, finish, see it in History).
 
 ## Release
@@ -49,10 +51,10 @@ Releasing `dev` to `main`, in this order:
    - A full workout from the plan: warm-ups, rest timer, a unit switch, finish, History.
    - Backup: save one, load it back, and load a backup from the live version. Old files must still open.
    - Light and dark mode, phone-sized window, each session color.
-   - Offline: the in-app browser can't run the offline worker, so check it in Chrome (DevTools, Application, Service Workers, Offline) or on the phone after release.
+   - `./test-updates.sh` passes: the offline copy installs, a new version switches on by itself, waits during a workout, and the app opens with no network.
 4. **List the release and wait for a yes:** the commits going to `main`, the tag, and the release notes.
 5. **Ship it:** fast-forward `main` to `dev` and push, then tag that commit `v<VERSION>` (annotated) and push the tag, then `gh release create v<VERSION>` with short notes in plain American English: what's new, what's fixed, anything to check on the phone.
-6. **On the phone:** open the app online, tap Update when it offers, and check that the new version works with your real log.
+6. **On the phone:** open the app with a signal. The new version downloads and switches on by itself at a quiet moment (never mid-workout) and says "Updated to the latest version". Check it works with your real log. Phones still on `1.0.0` must tap **Update** once, since that version only offers.
 
 The first live copy counts as `1.0.0`; there is no tag for it.
 

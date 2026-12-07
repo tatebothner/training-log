@@ -616,7 +616,7 @@ document.addEventListener('change', async e => {
 
 /* ---------- Toast, bar, timer, router ---------- */
 let toastT, toastFn;
-const hideToast = () => $('#toast').classList.remove('show');
+const hideToast = () => { $('#toast').classList.remove('show'); applyUpdate(); };
 function toast(msg, label, fn) { toastFn = fn; $('#toast').innerHTML = esc(msg) + (label ? `<button data-act="toastact">${esc(label)}</button>` : ''); $('#toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(hideToast, label ? 7000 : 3000); }
 const bar = h => { $('#bar').innerHTML = `<div class="in">${h}</div>`; };
 let beeped = '';
@@ -650,7 +650,7 @@ function render() {
   const tab = { day: 'plan', session: 'history', exercise: 'exercises' }[name] || name;
   document.querySelectorAll('#tabs a').forEach(a => a.hash === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (moved) { scrollTo(0, 0); wake(name === 'log'); }
-  tickTimer();
+  tickTimer(); applyUpdate();
 }
 async function wake(on) { try { if (on && !lock) { lock = await navigator.wakeLock?.request('screen'); lock?.addEventListener('release', () => { lock = null; }); } else if (!on && lock) { await lock.release(); } } catch { lock = null; } }
 addEventListener('hashchange', () => { closeSheet(); render(); });
@@ -660,7 +660,19 @@ document.addEventListener('visibilitychange', () => {
   if (route()[0] === 'log') wake(true);
   if (shownDay !== today()) { shownDay = today(); if (route()[0] === 'today') render(); }
   navigator.serviceWorker?.getRegistration().then(r => r?.update()).catch(() => {});
+  applyUpdate();
 });
+sheet.addEventListener('close', () => applyUpdate());
+
+/* ---------- Updates ---------- */
+/* A new version downloads in the background and switches on by itself at a quiet moment: no workout running,
+   no pop-up open and no Undo on screen. Workouts live in IndexedDB, so the reload that follows loses nothing. */
+let newVersion = null;
+const quiet = () => !active() && route()[0] !== 'log' && !sheet.open && !$('#toast').classList.contains('show');
+function applyUpdate() {
+  if (!newVersion || !quiet()) return;
+  sessionStorage.setItem('updated', '1'); newVersion.postMessage('update'); newVersion = null;
+}
 
 (async () => {
   try {
@@ -668,6 +680,7 @@ document.addEventListener('visibilitychange', () => {
     const r = await fetch('data/exercises.json'); for (const e of (await r.json()).exercises) library[e.id] = e;
     const a = active(); if (a) openItem = resumeAt(a);
     render();
+    if (sessionStorage.getItem('updated')) { sessionStorage.removeItem('updated'); toast('Updated to the latest version'); }
   } catch (e) {
     console.error(e);
     $('#view').innerHTML = '<h1>The app couldn’t open its storage</h1><p>Close it fully and open it again. If you’re in a private browsing tab, use a normal one.</p>';
@@ -675,9 +688,9 @@ document.addEventListener('visibilitychange', () => {
   if ('serviceWorker' in navigator) {
     const had = !!navigator.serviceWorker.controller;
     const reg = await navigator.serviceWorker.register('sw.js').catch(() => null); if (!reg) return;
-    const offer = w => toast('A new version is ready', 'Update', () => w.postMessage('update'));
-    if (reg.waiting && had) offer(reg.waiting);
-    reg.addEventListener('updatefound', () => { const w = reg.installing; w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w); }); });
+    const ready = w => { newVersion = w; applyUpdate(); };
+    if (reg.waiting && had) ready(reg.waiting);
+    reg.addEventListener('updatefound', () => { const w = reg.installing; w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) ready(w); }); });
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) location.reload(); });
   }
 })();
