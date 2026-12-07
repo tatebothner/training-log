@@ -205,6 +205,46 @@ function progressBlock(id) {
   return h;
 }
 
+/* ---------- Bests and max sets ---------- */
+/* Estimated one-rep max (Epley). Past 10 reps the guess is too rough to show. */
+const e1rm = (w, r) => w == null || !r || r > 10 ? null : r === 1 ? w : round(w * (1 + r / 30), 2);
+const REP_BESTS = [1, 3, 5, 8, 10];
+/* Every logged set with reps, newest workout first. Notes imported as text and warm-ups don't count. */
+function repSets(id) {
+  const out = [];
+  for (const h of historyOf(id)) for (const i of h.items) if (!i.raw && i.unit === 'reps') for (const x of doneSets(i)) if (x.v != null) out.push({ date: h.s.date, sid: h.s.id, w: x.w ?? null, v: x.v, max: !!x.max, two: !!i.two, lb: !!i.lb });
+  return out;
+}
+/* The heaviest weight for at least 1, 3, 5, 8 and 10 reps (a rep count is left out when a higher one matched it), the best estimated one-rep max, and every max set with the best one marked. Ties go to the first time you did it. */
+function bests(id) {
+  const sets = repSets(id), lifted = sets.filter(x => x.w != null);
+  const top = (list, score) => list.reduce((a, x) => !a || score(x) >= score(a) ? x : a, null); // newest first, so >= keeps the oldest of a tie
+  let reps = REP_BESTS.map(n => ({ n, set: top(lifted.filter(x => x.v >= n), x => x.w) })).filter(r => r.set);
+  reps = reps.filter((r, k) => !reps.slice(k + 1).some(o => o.set.w === r.set.w));
+  const est = top(lifted.filter(x => e1rm(x.w, x.v) != null && x.v > 1), x => e1rm(x.w, x.v));
+  const maxes = sets.filter(x => x.max);
+  const best = top(maxes, x => (x.w ?? 0) * (1 + x.v / 30) * 1000 + x.v);
+  return { reps, est: est && { ...est, e: e1rm(est.w, est.v) }, maxes, best, lb: sets[0]?.lb ?? false };
+}
+const setValue = (x, lb) => x.w != null ? load(x.w, x.two, lb) + ' × ' + x.v : x.v + (x.v === 1 ? ' rep' : ' reps');
+function bestsBlock(id) {
+  const { reps, est, maxes, best, lb } = bests(id);
+  let h = '';
+  const row = (name, value, x, note = '') => `<tr><th scope="row">${name}</th><td><b class="num">${esc(value)}</b>${note ? `<span class="small muted">${esc(note)}</span>` : ''}</td><td><a href="#session/${esc(x.sid)}">${esc(short(x.date))}</a></td></tr>`;
+  if (reps.length || est) {
+    h += '<h2 class="part">Bests</h2><table class="bests">';
+    if (est) h += row('Estimated 1-rep max', (est.two ? '2×' : '') + round(show(est.e, lb), 0) + (lb ? ' lb' : ' kg'), est, 'from ' + setValue(est, lb));
+    for (const r of reps) h += row(r.n === 1 ? '1 rep' : r.n + ' reps', load(r.set.w, r.set.two, lb), r.set, r.set.v > r.n ? 'did ' + r.set.v : '');
+    h += '</table>';
+  }
+  if (maxes.length) {
+    h += '<h2 class="part">Max sets</h2><table class="bests">';
+    for (const x of maxes) h += `<tr${x === best && maxes.length > 1 ? ' class="pb"' : ''}><th scope="row"><a href="#session/${esc(x.sid)}">${esc(short(x.date))}</a></th><td><b class="num">${esc(setValue(x, lb))}</b>${x === best && maxes.length > 1 ? '<span class="small muted">best</span>' : ''}</td></tr>`;
+    h += '</table>';
+  }
+  return h;
+}
+
 /* ---------- Rest ---------- */
 /* Seconds of rest after a set. Your own choice for an exercise wins, then the plan's note, then these defaults. 0 means no timer. */
 const REST_ID = { 'back-squat': 180, 'trap-bar-deadlift': 180, deadlift: 180, 'bench-press': 120, 'push-press': 120, 'overhead-press': 120, 'knee-extension-sl': 30, pogo: 30, 'pogo-sl': 30, 'shuttle-5-10-5': 120, 'face-pull': 45, strides: 0 };
@@ -457,7 +497,7 @@ const screens = {
   exercise(id) {
     const e = exercise(id), h = historyOf(id), mine = db.exercises[id];
     if (mine) bar(`<button class="btn line" data-act="ex-edit" data-id="${esc(id)}">Edit ${esc(e.name)}</button>`);
-    return `<a class="back" href="#exercises" aria-label="Back to exercises">‹</a><h1>${esc(e.name)}</h1><p class="muted">${esc(e.cat)}${e.gear && e.gear !== 'none' ? ', ' + esc(e.gear) : ''}${mine ? ', ' + esc(UNITS.find(u => u[0] === e.unit)?.[1].toLowerCase() || e.unit) + (e.side ? ' per ' + esc(e.side) : '') : ''}</p>${e.cue ? `<p class="tip">${esc(e.cue)}</p>` : ''}${e.aka.length ? `<p class="small muted">Also written as: ${esc(e.aka.join(', '))}</p>` : ''}${progressBlock(id)}<h2 class="part">History</h2>` +
+    return `<a class="back" href="#exercises" aria-label="Back to exercises">‹</a><h1>${esc(e.name)}</h1><p class="muted">${esc(e.cat)}${e.gear && e.gear !== 'none' ? ', ' + esc(e.gear) : ''}${mine ? ', ' + esc(UNITS.find(u => u[0] === e.unit)?.[1].toLowerCase() || e.unit) + (e.side ? ' per ' + esc(e.side) : '') : ''}</p>${e.cue ? `<p class="tip">${esc(e.cue)}</p>` : ''}${e.aka.length ? `<p class="small muted">Also written as: ${esc(e.aka.join(', '))}</p>` : ''}${progressBlock(id)}${bestsBlock(id)}<h2 class="part">History</h2>` +
       (h.length ? h.map(x => `<div class="hist"><b><a href="#session/${esc(x.s.id)}">${short(x.s.date)}</a></b><br>${esc(x.text)}</div>`).join('') : '<p>Not logged yet.</p>');
   }
 };

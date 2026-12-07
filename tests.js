@@ -96,6 +96,27 @@
   check('progress: chart draws hollow dots for notes', (progressBlock('back-squat').match(/class="hollow"/g) || []).length, 1);
   db.sessions = { e: ses('e', '2026-11-01', [{ ex: 'plank', unit: 's', sets: [{ v: 45, done: true }] }]), f: ses('f', '2026-11-08', [{ ex: 'plank', unit: 's', sets: [{ v: 60, done: true }] }]) };
   check('progress: timed holds chart seconds', progress('plank').pts.map(p => p.y), [45, 60]);
+  /* ---------- Bests and max sets ---------- */
+  const sq5 = (w, v, extra = {}) => ({ v, w, done: true, ...extra });
+  db.sessions = {
+    g: ses('g', '2026-09-01', [{ ex: 'back-squat', unit: 'reps', sets: [sq5(100, 5), sq5(100, 5), { v: 5, w: 120, done: false }] }]),
+    h: ses('h', '2026-09-08', [{ ex: 'back-squat', unit: 'reps', warm: [{ w: 140, v: 1 }], sets: [sq5(110, 3), sq5(95, 8)] }]),
+    i: ses('i', '2026-09-15', [{ ex: 'back-squat', unit: 'reps', sets: [sq5(100, 5), sq5(80, 12, { max: true })] }, { ex: 'back-squat', raw: '1x1 at 200 kg' }]),
+    j: ses('j', '2026-09-22', [{ ex: 'chin-up', unit: 'reps', sets: [sq5(null, 9, { max: true }), sq5(null, 11, { max: true })] }])
+  };
+  const bs = bests('back-squat');
+  check('bests: e1rm', [e1rm(100, 5), e1rm(140, 1), e1rm(60, 12), e1rm(null, 5)], [116.67, 140, null, null]);
+  check('bests: heaviest for each rep count, repeats dropped', bs.reps.map(r => [r.n, r.set.w, r.set.v, r.set.date]), [[3, 110, 3, '2026-09-08'], [5, 100, 5, '2026-09-01'], [8, 95, 8, '2026-09-08'], [10, 80, 12, '2026-09-15']]);
+  check('bests: ties go to the first time', bs.reps[1].set.date, '2026-09-01');
+  check('bests: estimated 1-rep max', [round(bs.est.e, 1), bs.est.w, bs.est.v], [121, 110, 3]);
+  check('bests: notes and warm-ups and unlogged sets are not bests', bs.reps.some(r => r.set.w >= 120), false);
+  check('bests: max sets listed with the best', [bs.maxes.length, bs.best.v], [1, 12]);
+  const cb = bests('chin-up');
+  check('max sets: bodyweight, newest first, most reps is best', [cb.maxes.map(x => x.v), cb.best.v, cb.reps.length, cb.est], [[9, 11], 11, 0, null]);
+  check('bests: screen shows both tables', ['Bests', 'Estimated 1-rep max', '121 kg', 'Max sets', '80 kg × 12'].every(t => bestsBlock('back-squat').includes(t)), true);
+  db.sessions.k = ses('k', '2026-09-29', [{ ex: 'back-squat', unit: 'reps', lb: true, sets: [sq5(toKg(225, true), 5)] }]);
+  check('bests: lb display from the latest workout', /225 lb/.test(bestsBlock('back-squat')), true);
+  check('bests: nothing for exercises never logged', bestsBlock('plank'), '');
   db.sessions = realSessions;
   check('progress: real workouts put back', db.sessions === realSessions, true);
 

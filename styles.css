@@ -134,6 +134,8 @@ textarea.field{resize:vertical;min-height:80px}
 .chart text{fill:var(--muted)}.chart .grid{stroke:var(--line);stroke-width:1}.chart .line{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
 .chart .dot{fill:var(--ink)}.chart .hollow{fill:var(--floor);stroke:var(--ink);stroke-width:2}
 .hist{padding:10px 0;border-bottom:1px solid var(--line)}.hist b{font-weight:600}
+.bests{width:100%;border-collapse:collapse;margin:0 0 8px}.bests th,.bests td{padding:10px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-weight:400}
+.bests td{text-align:right;padding-left:12px}.bests td .small{display:block}.bests b{font-weight:600}.bests a{display:inline-block;min-height:28px}.bests .pb th,.bests .pb b{font-weight:700}
 .planedit{padding:14px 0;border-bottom:1px solid var(--line)}
 /* Max sets: a toggle in the set editor, a tag once logged, and First or Last in the plan editor */
 .maxrow{margin-bottom:8px}.maxrow .chip{min-width:64px}.maxrow span{margin-right:4px}
