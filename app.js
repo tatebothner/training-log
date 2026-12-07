@@ -187,6 +187,18 @@ function ramp(i) {
 }
 /* Logged warm-ups live in i.warm. Steps still to do come from today's working weight, so they follow any change to it.
    Each step has fewer reps than the one before, so only steps past the last logged one are left. */
+/* ---------- Plates ---------- */
+/* What to load on each side of the bar, from a standard set of plates. Barbell lifts only. */
+const PLATES = { kg: [25, 20, 15, 10, 5, 2.5, 1.25], lb: [45, 35, 25, 10, 5, 2.5] };
+function perSide(i, w) {
+  if (w == null || i.two || !barbell(i)) return '';
+  const [kg, lb] = BAR[i.ex] || [20, 45];
+  let left = round((show(w, i.lb) - (i.lb ? lb : kg)) / 2, 3); const out = [];
+  if (left < 0) return ''; if (left === 0) return 'Empty bar';
+  for (const p of PLATES[i.lb ? 'lb' : 'kg']) while (left >= p - 1e-9) { out.push(p); left = round(left - p, 3); }
+  return (out.length ? out.join(' + ') + ' per side' : 'Empty bar') + (left > 0 ? `, ${round(left * 2, 2)} ${i.lb ? 'lb' : 'kg'} short` : '');
+}
+const plateLine = (i, x) => { const t = !x.done && perSide(i, x.w); return t ? `<span class="per">${esc(t)}</span>` : ''; };
 const warmups = i => { const done = (i.warm || []).map(x => ({ ...x, done: true })), last = done.at(-1); return [...done, ...ramp(i).filter(x => !last || (x.w > last.w && x.v < last.v))]; };
 
 /* ---------- Plan ---------- */
@@ -384,7 +396,7 @@ function openCard(s, i) {
   if (i.sets.some(x => x.w != null) || (editing != null && weighted(i))) h += `<div class="units" role="group" aria-label="Weight unit"><button data-act="unit" data-u="kg" aria-pressed="${!i.lb}">kg</button><button data-act="unit" data-u="lb" aria-pressed="${!!i.lb}">lb</button></div>`;
   h += warmRows(i);
   i.sets.forEach((x, n) => {
-    h += `<div class="set ${x.done ? 'ok' : ''}"><span class="n num">${n + 1}</span><button class="val num" data-act="edit" data-n="${n}" aria-expanded="${editing === n}" aria-label="Change set ${n + 1}">${x.w != null ? `${i.two ? '2×' : ''}${show(x.w, i.lb)} <small>${i.lb ? 'lb' : 'kg'}</small> × ` : ''}${x.v == null ? '<small>tap to enter</small>' : i.unit === 'reps' ? x.v + (x.w == null ? ' <small>reps</small>' : '') : esc(amount(x.v, i.unit))}${i.side && x.v != null ? ` <small>per ${esc(i.side)}</small>` : ''}</button><button class="plate ${x.done ? 'on' : ''}" data-act="tick" data-n="${n}" aria-pressed="${!!x.done}" aria-label="Log set ${n + 1}">${x.done ? CHECK : ''}</button></div>`;
+    h += `<div class="set ${x.done ? 'ok' : ''}"><span class="n num">${n + 1}</span><button class="val num" data-act="edit" data-n="${n}" aria-expanded="${editing === n}" aria-label="Change set ${n + 1}">${x.w != null ? `${i.two ? '2×' : ''}${show(x.w, i.lb)} <small>${i.lb ? 'lb' : 'kg'}</small> × ` : ''}${x.v == null ? '<small>tap to enter</small>' : i.unit === 'reps' ? x.v + (x.w == null ? ' <small>reps</small>' : '') : esc(amount(x.v, i.unit))}${i.side && x.v != null ? ` <small>per ${esc(i.side)}</small>` : ''}${plateLine(i, x)}</button><button class="plate ${x.done ? 'on' : ''}" data-act="tick" data-n="${n}" aria-pressed="${!!x.done}" aria-label="Log set ${n + 1}">${x.done ? CHECK : ''}</button></div>`;
     if (editing === n) h += editor(i, x, n);
   });
   h += '<div class="after">';
@@ -404,7 +416,7 @@ function warmRows(i) {
   }
   if (!l.length) return '';
   const load = x => x.bar ? 'Bar' : `${i.two ? '2×' : ''}${esc(show(x.w, i.lb))} <small>${unit}</small>`;
-  return `<p class="part warmhead">Warm-up</p>` + l.map((x, n) => `<div class="set warm ${x.done ? 'ok' : ''}"><span class="n"></span><span class="val num">${load(x)} × ${esc(x.v)}</span><button class="plate ${x.done ? 'on' : ''}" data-act="warm" data-n="${n}" aria-pressed="${!!x.done}" aria-label="Log warm-up ${n + 1}">${x.done ? CHECK : ''}</button></div>`).join('') + `<p class="part warmhead">Work sets</p>`;
+  return `<p class="part warmhead">Warm-up</p>` + l.map((x, n) => `<div class="set warm ${x.done ? 'ok' : ''}"><span class="n"></span><span class="val num"><span>${load(x)} × ${esc(x.v)}</span>${x.bar ? '' : plateLine(i, x)}</span><button class="plate ${x.done ? 'on' : ''}" data-act="warm" data-n="${n}" aria-pressed="${!!x.done}" aria-label="Log warm-up ${n + 1}">${x.done ? CHECK : ''}</button></div>`).join('') + `<p class="part warmhead">Work sets</p>`;
 }
 const weighted = i => !['min', 'time', 'cm'].includes(i.unit);
 function editor(i, x, n) {

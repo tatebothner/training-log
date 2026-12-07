@@ -32,6 +32,18 @@
   check('warm-up: bar shows once after switching kg to lb', steps(item('back-squat', 100, { lb: true, warm: [{ w: 20, v: 10, bar: true }] })).split(' ').filter(s => s.includes('bar')).length, 1);
   check('warm-ups never count as work sets', doneSets(item('back-squat', 100, { warm: [{ w: 20, v: 10, bar: true }] })).length, 0);
 
+  /* ---------- Plates ---------- */
+  check('plates: bench 60 kg', perSide(item('bench-press', 60), 60), '20 per side');
+  check('plates: squat 100 kg', perSide(item('back-squat', 100), 100), '25 + 15 per side');
+  check('plates: squat 102.5 kg', perSide(item('back-squat', 102.5), 102.5), '25 + 15 + 1.25 per side');
+  check('plates: trap bar 140 kg', perSide(item('trap-bar-deadlift', 140), 140), '25 + 25 + 5 + 2.5 per side');
+  check('plates: squat 225 lb', perSide(item('back-squat', toKg(225, true), { lb: true }), toKg(225, true)), '45 + 45 per side');
+  check('plates: bench 135 lb', perSide(item('bench-press', toKg(135, true), { lb: true }), toKg(135, true)), '45 per side');
+  check('plates: empty bar', perSide(item('bench-press', 20), 20), 'Empty bar');
+  check('plates: says when a weight cannot be loaded exactly', perSide(item('bench-press', 61), 61), '20 per side, 1 kg short');
+  check('plates: none for dumbbells', perSide(item('db-bench-press', 30), 30), '');
+  check('plates: none below the bar', perSide(item('bench-press', 15), 15), '');
+
   /* ---------- Rest timer ---------- */
   check('rest: squat 3:00', restFor(item('back-squat', 100)), 180);
   check('rest: bench 2:00', restFor(item('bench-press', 60)), 120);
