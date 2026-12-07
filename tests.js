@@ -121,6 +121,25 @@
   check('drag: every row has a grip, and there are no Up or Down buttons', [(arrangeList({ items: list().map(i => ({ ...i, unit: 'reps', sets: [] })) }).match(/class="grip"/g) || []).length, /data-act="ex-move"/.test(arrangeList({ items: list().map(i => ({ ...i, unit: 'reps', sets: [] })) }))], [4, false]);
   check('edit: no Swap once sets are logged', arrangeRow({ items: [logged] }, logged).includes('data-act="ex-swap"'), false);
 
+  /* ---------- Max sets ---------- */
+  const chin = sets => ({ ex: 'chin-up', unit: 'reps', side: '', bw: true, sets }); // bw: no weight from this device's history
+  const plan5 = () => chin([3, 3, 3, 3, 3].map(v => ({ v, w: null })));
+  let ci = plan5(); ci.sets = ci.sets.slice(0, 3); withMax(ci, 'first');
+  check('max: plan a max set, then 3×3', setsText(ci.sets, ci), 'max, 3×3');
+  check('max: it is found again as first', [splitMax(ci).at, splitMax(ci).work.length], ['first', 3]);
+  ci = plan5(); withMax(ci, 'last'); check('max: or last', setsText(ci.sets, ci), '5×3, max');
+  withMax(ci, ''); check('max: and taken off', setsText(ci.sets, ci), '5×3');
+  check('max: 3×max stays one group of max sets', splitMax(chin([{ v: null }, { v: null }, { v: null }])).at, '');
+  check('max: none for timed holds', splitMax({ unit: 's', sets: [{ v: null }, { v: 30 }] }).at, '');
+  ci = plan5(); ci.sets = ci.sets.slice(0, 3); withMax(ci, 'first');
+  const logIt = itemFrom(ci);
+  check('max: the workout knows which set is max', logIt.sets.map(x => !!x.max), [true, false, false, false]);
+  logIt.sets.forEach((x, n) => { x.done = true; if (n === 0) x.v = 7; });
+  check('max: logged reps are kept and marked', setsText(doneSets(logIt), logIt), '7 (max), 3×3');
+  const cf = itemFrom(ci); changeSet(cf, 0, 'v', 6); check('max: reps on a max set never carry to the others', cf.sets.map(x => x.v), [6, 3, 3, 3]);
+  const cf2 = itemFrom(ci); changeSet(cf2, 1, 'v', 4); check('max: a change to a work set skips the max set', cf2.sets.map(x => x.v), [null, 4, 4, 4]);
+  check('max: old sets with reps are not max', isMax({ v: 5 }, { unit: 'reps' }), false);
+
   /* ---------- Backups (only files that are refused, so nothing is written) ---------- */
   const toastText = () => $('#toast').textContent;
   await importData('not json'); check('backup: refuses a file that is not JSON', toastText(), 'That file isn’t a training file.');

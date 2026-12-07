@@ -135,6 +135,9 @@ textarea.field{resize:vertical;min-height:80px}
 .chart .dot{fill:var(--ink)}.chart .hollow{fill:var(--floor);stroke:var(--ink);stroke-width:2}
 .hist{padding:10px 0;border-bottom:1px solid var(--line)}.hist b{font-weight:600}
 .planedit{padding:14px 0;border-bottom:1px solid var(--line)}
+/* Max sets: a toggle in the set editor, a tag once logged, and First or Last in the plan editor */
+.maxrow{margin-bottom:8px}.maxrow .chip{min-width:64px}.maxrow span{margin-right:4px}
+.set .val .maxtag{font-weight:600;color:var(--ink);text-transform:uppercase;letter-spacing:.04em;font-size:13px}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.trio label{font-size:15px;color:var(--muted)}.trio input{text-align:center}
 
 dialog{border:0;padding:20px 16px calc(20px + var(--safe));background:var(--floor);color:var(--ink);width:100%;max-width:560px;max-height:86dvh;margin:auto auto 0;border-radius:18px 18px 0 0;overflow:auto}

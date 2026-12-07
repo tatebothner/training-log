@@ -78,11 +78,11 @@ function setsText(sets, it, both) {
   const runs = [];
   for (const s of sets) {
     const r = runs[runs.length - 1];
-    if (r && r.v === s.v && r.w === s.w) r.n++; else runs.push({ v: s.v, w: s.w, n: 1 });
+    if (r && r.v === s.v && r.w === s.w && !!r.max === !!s.max) r.n++; else runs.push({ v: s.v, w: s.w, max: !!s.max, n: 1 });
   }
   const sameLoad = runs.every(r => r.w === runs[0]?.w);
   const side = it.side ? ' per ' + it.side : '';
-  const part = r => r.v == null && r.n > 1 ? 'best of ' + r.n : (r.n > 1 ? r.n + '×' : '') + amount(r.v, it.unit) + (!sameLoad && r.w != null ? ' at ' + load(r.w, it.two, it.lb, both) : '');
+  const part = r => r.v == null && r.n > 1 ? 'best of ' + r.n : (r.n > 1 ? r.n + '×' : '') + amount(r.v, it.unit) + (r.max && r.v != null ? ' (max)' : '') + (!sameLoad && r.w != null ? ' at ' + load(r.w, it.two, it.lb, both) : '');
   return runs.map(part).join(', ') + side + (sameLoad && runs[0]?.w != null ? ' at ' + load(runs[0].w, it.two, it.lb, both) : '');
 }
 const doneSets = it => it.sets.filter(s => s.done);
@@ -294,8 +294,22 @@ function upNext() {
 function itemFrom(p, skipSession) {
   const base = p.bw || p.sets.some(s => s.w != null) ? null : lastLoad(p.ex, skipSession);
   const w = base == null ? null : Math.max(0, base + (p.add || 0));
-  const sets = p.sets.map(s => ({ v: s.v, w: s.w ?? w, done: false }));
+  const sets = p.sets.map(s => ({ v: s.v, w: s.w ?? w, done: false, ...(isMax(s, p) ? { max: true } : {}) }));
   return { ...clone(p), id: uid('i'), target: clone(p.sets), sets, feel: '', memo: '', skipped: false };
+}
+/* A max set: as many good reps as you can. In a plan it's a set with no reps (or max: true); once logged it keeps max: true and the reps you got. Reps only. */
+const isMax = (x, i) => !!x.max || (x.v == null && i.unit === 'reps');
+/* A plan item's max set, if it sits first or last next to ordinary sets, and the ordinary ("work") sets. */
+function splitMax(i) {
+  const l = i.sets, work = l.filter(x => !isMax(x, i));
+  if (i.unit !== 'reps' || !work.length || work.length === l.length) return { at: '', work: l };
+  if (isMax(l[0], i) && l.length - work.length === 1) return { at: 'first', work };
+  if (isMax(l[l.length - 1], i) && l.length - work.length === 1) return { at: 'last', work };
+  return { at: '', work: l };
+}
+function withMax(i, at) {
+  const { work } = splitMax(i), m = { v: null, w: work[0]?.w ?? null, max: true };
+  i.sets = at === 'first' ? [m, ...work] : at === 'last' ? [...work, m] : work;
 }
 function freshItem(id) {
   const e = exercise(id), w = lastLoad(id);
@@ -378,9 +392,9 @@ const screens = {
     if (planEditing) {
       h += `<p class="muted">Changes save as you type and only affect this day.</p><label class="small muted" for="pd">Date</label><input class="field" type="date" id="pd" data-plan="date" value="${esc(p.date)}">`;
       h += p.items.map((i, n) => {
-        const vs = new Set(i.sets.map(s => s.v)), ws = new Set(i.sets.map(s => s.w));
+        const { at, work } = splitMax(i), vs = new Set(work.map(s => s.v)), ws = new Set(i.sets.map(s => s.w));
         const f = (k, label, val, mixed) => `<label>${label}<input class="field num" inputmode="decimal" data-plan="${k}" data-n="${n}" value="${esc(val ?? '')}" placeholder="${mixed ? 'mixed' : '–'}"></label>`;
-        return `<div class="planedit"><h3>${esc(exercise(i.ex).name)}</h3><div class="trio">${f('sets', 'Sets', i.sets.length)}${f('v', i.unit === 'reps' ? 'Reps' : i.unit === 'time' ? 'Seconds' : esc(i.unit), vs.size === 1 ? [...vs][0] : '', vs.size > 1)}${f('w', i.two ? 'kg each' : 'kg', ws.size === 1 ? [...ws][0] : '', ws.size > 1)}</div><div class="row"><button class="chip" data-act="plan-swap" data-n="${n}">Swap</button><button class="chip" data-act="plan-remove" data-n="${n}">Remove</button>${n ? `<button class="chip" data-act="plan-up" data-n="${n}">Move up</button>` : ''}</div></div>`;
+        return `<div class="planedit"><h3>${esc(exercise(i.ex).name)}</h3><div class="trio">${f('sets', 'Sets', work.length)}${f('v', i.unit === 'reps' ? 'Reps' : i.unit === 'time' ? 'Seconds' : esc(i.unit), vs.size === 1 ? [...vs][0] : '', vs.size > 1)}${f('w', i.two ? 'kg each' : 'kg', ws.size === 1 ? [...ws][0] : '', ws.size > 1)}</div>${i.unit === 'reps' ? `<div class="row maxrow" role="group" aria-label="Max set for ${esc(exercise(i.ex).name)}"><span class="small muted">Plus a max set</span>${[['', 'No'], ['first', 'First'], ['last', 'Last']].map(([k, t]) => `<button class="chip" data-act="plan-max" data-n="${n}" data-at="${k}" aria-pressed="${at === k}">${t}</button>`).join('')}</div>` : ''}<div class="row"><button class="chip" data-act="plan-swap" data-n="${n}">Swap</button><button class="chip" data-act="plan-remove" data-n="${n}">Remove</button>${n ? `<button class="chip" data-act="plan-up" data-n="${n}">Move up</button>` : ''}</div></div>`;
       }).join('');
       h += `<br><div class="row"><button class="chip" data-act="plan-add">Add exercise</button>${p.orig ? '<button class="chip" data-act="plan-reset">Undo all edits</button>' : ''}</div>`;
       bar(`<button class="btn" data-act="plan-done">Done editing</button>`);
@@ -525,7 +539,7 @@ function openCard(s, i) {
   if (i.sets.some(x => x.w != null) || (editing != null && weighted(i))) h += `<div class="units" role="group" aria-label="Weight unit"><button data-act="unit" data-u="kg" aria-pressed="${!i.lb}">kg</button><button data-act="unit" data-u="lb" aria-pressed="${!!i.lb}">lb</button></div>`;
   h += warmRows(i);
   i.sets.forEach((x, n) => {
-    h += `<div class="set ${x.done ? 'ok' : ''}"><span class="n num">${n + 1}</span><button class="val num" data-act="edit" data-n="${n}" aria-expanded="${editing === n}" aria-label="Change set ${n + 1}">${x.w != null ? `${i.two ? '2×' : ''}${show(x.w, i.lb)} <small>${i.lb ? 'lb' : 'kg'}</small> × ` : ''}${x.v == null ? '<small>tap to enter</small>' : i.unit === 'reps' ? x.v + (x.w == null ? ' <small>reps</small>' : '') : esc(amount(x.v, i.unit))}${i.side && x.v != null ? ` <small>per ${esc(i.side)}</small>` : ''}${plateLine(i, x)}</button><button class="plate ${x.done ? 'on' : ''}" data-act="tick" data-n="${n}" aria-pressed="${!!x.done}" aria-label="Log set ${n + 1}">${x.done ? CHECK : ''}</button></div>`;
+    h += `<div class="set ${x.done ? 'ok' : ''}"><span class="n num">${n + 1}</span><button class="val num" data-act="edit" data-n="${n}" aria-expanded="${editing === n}" aria-label="Change set ${n + 1}">${x.w != null ? `${i.two ? '2×' : ''}${show(x.w, i.lb)} <small>${i.lb ? 'lb' : 'kg'}</small> × ` : ''}${x.v == null ? (x.max ? 'Max <small>tap to enter reps</small>' : '<small>tap to enter</small>') : i.unit === 'reps' ? x.v + (x.w == null ? ' <small>reps</small>' : '') + (x.max ? ' <small class="maxtag">max</small>' : '') : esc(amount(x.v, i.unit))}${i.side && x.v != null ? ` <small>per ${esc(i.side)}</small>` : ''}${plateLine(i, x)}</button><button class="plate ${x.done ? 'on' : ''}" data-act="tick" data-n="${n}" aria-pressed="${!!x.done}" aria-label="Log set ${n + 1}">${x.done ? CHECK : ''}</button></div>`;
     if (editing === n) h += editor(i, x, n);
   });
   h += '<div class="after">';
@@ -554,6 +568,7 @@ function editor(i, x, n) {
   if (weighted(i)) h += step('w', (i.lb ? 'lb' : 'kg') + (i.two ? ' each' : ''), show(x.w, i.lb));
   if (i.unit === 'time') h += step('mm', 'Min', x.v == null ? null : Math.floor(x.v / 60)) + step('ss', 'Sec', x.v == null ? null : Math.round(x.v % 60));
   else h += step('v', { reps: 'Reps', s: 'Seconds', m: 'Meters', lap: 'Laps', min: 'Minutes', cm: 'cm' }[i.unit] || 'Reps', x.v);
+  if (i.unit === 'reps' && !i.test) h += `<button class="chip maxchip" data-act="set-max" data-n="${n}" aria-pressed="${!!x.max}">Max set: as many reps as I can</button>`;
   return h + `</div>`;
 }
 const num = t => { const n = parseFloat(String(t).replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
@@ -565,8 +580,8 @@ function changeSet(i, n, k, val) {
     const v = k === 'mm' ? (val || 0) * 60 + sec : m * 60 + (val || 0); x.v = v || null; return;
   }
   const old = x[k]; x[k] = val;
-  if (x.done || i.test) return;
-  for (let j = n + 1; j < i.sets.length; j++) if (!i.sets[j].done && i.sets[j][k] === old) i.sets[j][k] = val;
+  if (x.done || i.test || (k === 'v' && x.max)) return;
+  for (let j = n + 1; j < i.sets.length; j++) if (!i.sets[j].done && !(k === 'v' && i.sets[j].max) && i.sets[j][k] === old) i.sets[j][k] = val;
 }
 
 /* ---------- Backup ---------- */
@@ -680,8 +695,15 @@ const acts = {
     for (const x of i.sets) if (!x.done && x.w != null) { const was = x.w; x.w = x.alt && x.alt.to === x.w ? x.alt.from : snap(x.w, lb); x.alt = { from: was, to: x.w }; }
     render(); await saveSession(s);
   },
+  /* Mark a set as a max set (or not). An unlogged one clears its reps so you enter what you got. */
+  async 'set-max'(b) {
+    const [s, i] = current(), x = i.sets[+b.dataset.n];
+    if (x.max) { delete x.max; if (x.v == null) x.v = i.sets.find(y => !y.max && y.v != null)?.v ?? null; }
+    else { x.max = true; if (!x.done) x.v = null; }
+    render(); await saveSession(s);
+  },
   async feel(b) { const [s, i] = current(); i.feel = i.feel === b.dataset.k ? '' : b.dataset.k; render(); await saveSession(s); },
-  async plus() { const [s, i] = current(), l = i.sets[i.sets.length - 1]; i.sets.push({ v: i.test ? null : l.v, w: l.w, done: false }); render(); await saveSession(s); },
+  async plus() { const [s, i] = current(), l = [...i.sets].reverse().find(x => !x.max) || i.sets[i.sets.length - 1]; i.sets.push({ v: i.test || l.max ? null : l.v, w: l.w, done: false, ...(l.max ? { max: true } : {}) }); render(); await saveSession(s); },
   async minus() { const [s, i] = current(); i.sets.pop(); editing = null; render(); await saveSession(s); },
   async 'skip-ex'() { const [s, i] = current(); i.skipped = true; openItem = s.items.slice(s.items.indexOf(i) + 1).find(x => !settled(x) && (!quick || x.core))?.id || null; editing = null; render(); scrollToOpen(); await saveSession(s); },
   async 'unskip-ex'() { const [s, i] = current(); i.skipped = false; render(); await saveSession(s); },
@@ -721,6 +743,7 @@ const acts = {
   async 'plan-remove'(b) { await editPlan(p => p.items.splice(+b.dataset.n, 1)); render(); },
   async 'plan-up'(b) { const n = +b.dataset.n; await editPlan(p => { const a = p.items[n - 1]; const x = p.items[n]; x.part = a.part; p.items[n - 1] = x; p.items[n] = a; }); render(); },
   'plan-swap'(b) { const n = +b.dataset.n, i = db.plan[route()[1]].items[n]; picker('Swap ' + exercise(i.ex).name, exercise(i.ex).group, async id => { await editPlan(p => { const f = planItem(id); if (f.unit === i.unit) f.sets = i.sets.map(s => ({ v: s.v, w: null })); p.items[n] = { ...f, part: i.part, core: i.core }; }); render(); }, i.ex); },
+  async 'plan-max'(b) { await editPlan(p => withMax(p.items[+b.dataset.n], b.dataset.at)); render(); },
   'plan-add'() { picker('Add exercise', '', async id => { await editPlan(p => p.items.push(planItem(id))); render(); }); },
   async 'plan-reset'() { const p = db.plan[route()[1]]; p.date = p.orig.date; p.items = p.orig.items; delete p.orig; await savePlan(p); render(); },
   backup() {
@@ -818,9 +841,10 @@ document.addEventListener('change', async e => {
     const k = t.dataset.plan, n = +t.dataset.n, v = num(t.value);
     await editPlan(p => {
       if (k === 'date') { if (t.value) p.date = t.value; return; }
-      const i = p.items[n];
-      if (k === 'sets') { const want = Math.min(20, Math.max(1, Math.round(v || 1))); while (i.sets.length > want) i.sets.pop(); while (i.sets.length < want) i.sets.push({ ...i.sets[i.sets.length - 1] }); }
-      else if (t.value !== '' || i.sets.every(s => s[k] === i.sets[0][k])) i.sets.forEach(s => { s[k] = v; });
+      const i = p.items[n], { at, work } = k === 'w' ? { at: '', work: i.sets } : splitMax(i);
+      if (k === 'sets') { const want = Math.min(20, Math.max(1, Math.round(v || 1))); while (work.length > want) work.pop(); while (work.length < want) work.push({ ...work[work.length - 1] }); }
+      else if (t.value !== '' || work.every(s => s[k] === work[0][k])) work.forEach(s => { s[k] = v; });
+      if (k !== 'w') { i.sets = work; withMax(i, at); }
     });
   }
 });
