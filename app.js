@@ -572,7 +572,9 @@ function editor(i, x, n) {
   return h + `</div>`;
 }
 const num = t => { const n = parseFloat(String(t).replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
-/* Changing a set carries forward to the sets after it that are not logged yet and had the same value. */
+/* Changing a set carries forward to the sets after it that are not logged yet and had the same value.
+   Not for a measured result that started blank (a shuttle time, a jump in cm): each attempt is its own number. */
+const MEASURED = ['s', 'cm', 'time'];
 function changeSet(i, n, k, val) {
   const x = i.sets[n];
   if (k === 'mm' || k === 'ss') {
@@ -580,7 +582,7 @@ function changeSet(i, n, k, val) {
     const v = k === 'mm' ? (val || 0) * 60 + sec : m * 60 + (val || 0); x.v = v || null; return;
   }
   const old = x[k]; x[k] = val;
-  if (x.done || i.test || (k === 'v' && x.max)) return;
+  if (x.done || i.test || (k === 'v' && (x.max || (old == null && MEASURED.includes(i.unit))))) return;
   for (let j = n + 1; j < i.sets.length; j++) if (!i.sets[j].done && !(k === 'v' && i.sets[j].max) && i.sets[j][k] === old) i.sets[j][k] = val;
 }
 

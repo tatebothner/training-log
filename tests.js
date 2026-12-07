@@ -138,6 +138,16 @@
   check('max: logged reps are kept and marked', setsText(doneSets(logIt), logIt), '7 (max), 3×3');
   const cf = itemFrom(ci); changeSet(cf, 0, 'v', 6); check('max: reps on a max set never carry to the others', cf.sets.map(x => x.v), [6, 3, 3, 3]);
   const cf2 = itemFrom(ci); changeSet(cf2, 1, 'v', 4); check('max: a change to a work set skips the max set', cf2.sets.map(x => x.v), [null, 4, 4, 4]);
+  /* ---------- Carrying a change forward ---------- */
+  const blank5 = unit => ({ ex: 'shuttle-5-10-5', unit, side: '', sets: Array.from({ length: 5 }, () => ({ v: null, w: null, done: false })) });
+  let sh = blank5('s'); changeSet(sh, 0, 'v', 5.2); check('carry: one shuttle time does not fill in the others', sh.sets.map(x => x.v), [5.2, null, null, null, null]);
+  sh = blank5('cm'); changeSet(sh, 1, 'v', 48); check('carry: nor a jump in cm', sh.sets.map(x => x.v), [null, 48, null, null, null]);
+  const plank = { ex: 'plank', unit: 's', side: '', sets: [30, 30, 30].map(v => ({ v, w: null, done: false })) }; changeSet(plank, 0, 'v', 40);
+  check('carry: a planned hold still carries', plank.sets.map(x => x.v), [40, 40, 40]);
+  const sq = { ex: 'back-squat', unit: 'reps', side: '', sets: [5, 5, 5].map(v => ({ v, w: 100, done: false })) }; changeSet(sq, 0, 'w', 102.5); changeSet(sq, 0, 'v', 4);
+  check('carry: weights and reps still carry', sq.sets.map(x => [x.w, x.v]), [[102.5, 4], [102.5, 4], [102.5, 4]]);
+  const blankW = { ex: 'goblet-squat', unit: 'reps', side: '', sets: [8, 8].map(v => ({ v, w: null, done: false })) }; changeSet(blankW, 0, 'w', 24);
+  check('carry: a first weight still fills in the rest', blankW.sets.map(x => x.w), [24, 24]);
   check('max: old sets with reps are not max', isMax({ v: 5 }, { unit: 'reps' }), false);
 
   /* ---------- Backups (only files that are refused, so nothing is written) ---------- */
