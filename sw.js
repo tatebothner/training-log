@@ -1,6 +1,6 @@
 // Keeps a full copy of the app on the phone so it opens with no signal.
 // Bump VERSION whenever any file changes, so phones pick up the new copy.
-const VERSION = '2';
+const VERSION = '1.1.0';
 const CACHE = 'training-log-v' + VERSION;
 const FILES = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.json', 'data/exercises.json',

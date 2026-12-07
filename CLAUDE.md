@@ -9,7 +9,8 @@ Act as a professional trainer when making product decisions. The app is used mid
 - `main` is live. GitHub Pages publishes it, and the phone runs it.
 - `dev` collects finished features.
 - Build each feature on `feature/<name>` branched from `dev`. Merge to `dev` when approved, then `dev` to `main` to release.
-- One feature at a time. Before any push, list exactly what will be pushed and wait for a yes.
+- Publish every release to `main` as a version: tag the `main` commit `v<VERSION>`, matching `VERSION` in `sw.js`, and create a GitHub Release with short plain-language notes on what changed since the last one. `VERSION` is `major.minor.patch`: raise patch for fixes only, minor for new features, major only if old backups or saved data stop opening (which the rules below forbid). The first live copy counts as `1.0.0`; the rest timer release is `v1.1.0`.
+- One feature at a time. Before any push, list exactly what will be pushed and wait for a yes. For a release, that list includes the tag and the GitHub Release.
 
 ## Rules
 
