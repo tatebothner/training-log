@@ -125,6 +125,47 @@ const lastLoad = (id, skipSession) => {
   return null;
 };
 
+/* ---------- Rest ---------- */
+/* Seconds of rest after a set. Your own choice for an exercise wins, then the plan's note, then these defaults. 0 means no timer. */
+const REST_ID = { 'back-squat': 180, 'trap-bar-deadlift': 180, deadlift: 180, 'bench-press': 120, 'push-press': 120, 'overhead-press': 120, 'knee-extension-sl': 30, pogo: 30, 'pogo-sl': 30, 'shuttle-5-10-5': 120, 'face-pull': 45, strides: 0 };
+const REST_CAT = { Prep: 0, Mobility: 0, 'Running and cardio': 0, Jumps: 60, 'Speed and agility': 60, 'Squat and lunge': 90, 'Hinge and hamstrings': 90, Knee: 60, 'Calf and shin': 60, Adductors: 45, Push: 90, Pull: 90, Arms: 45, 'Core and carries': 45 };
+const REST_GROUP = { drill: 0, sprint: 90 };
+const REST_CHOICES = [0, 30, 45, 60, 90, 120, 150, 180, 240];
+function restFor(i) {
+  const mine = meta('rest')?.[i.ex]; if (mine != null) return mine;
+  const note = /Rest (\d+) s/.exec(i.note || ''); if (note) return +note[1];
+  if (i.part === 'Prep' || i.part === 'Warm-up' || i.part === 'Any time today') return 0;
+  const e = exercise(i.ex);
+  return REST_ID[i.ex] ?? REST_GROUP[e.group] ?? REST_CAT[e.cat] ?? 60;
+}
+/* In a superset, rest comes after the last exercise of the pair, not between them. */
+const midSuperset = (s, i) => { const m = /^([A-Z])(\d)$/.exec(i.ss || ''); return !!m && s.items.some(x => x.ss === m[1] + (+m[2] + 1) && !settled(x)); };
+function startRest(s, i) {
+  const more = s.items.some(x => !settled(x)), sec = more && !midSuperset(s, i) ? restFor(i) : 0;
+  s.restSec = sec; s.restUntil = sec ? new Date(Date.now() + sec * 1000).toISOString() : null;
+  if (sec) sound.ready();
+}
+const stopRest = s => { s.restUntil = null; };
+/* Two short beeps, generated here so nothing has to download. iPhones only allow sound after a tap, so ready() runs on the tap that logs a set. */
+const sound = {
+  ctx: null,
+  ready() {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'ambient';
+      sound.ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+      if (sound.ctx.state !== 'running') sound.ctx.resume().catch(() => {});
+    } catch { sound.ctx = null; }
+  },
+  beep() {
+    const c = sound.ctx; if (!c || c.state !== 'running') return;
+    for (const at of [0, 0.28]) {
+      const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
+      o.frequency.value = 880; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.22);
+    }
+  }
+};
+
 /* ---------- Plan ---------- */
 const planDays = () => Object.values(db.plan).filter(p => !p.deleted).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 const planSession = p => sessions().find(s => s.planId === p.id && s.status === 'done');
@@ -246,7 +287,7 @@ const screens = {
     h += parts(shown, l => l.map(i => i.id === openItem ? openCard(s, i) : closedCard(i)).join(''));
     h += `<br><div class="row"><button class="chip" data-act="add">Add exercise</button></div></div>`;
     const next = shown.find(i => !settled(i) && i.id !== openItem), cur = shown.find(i => i.id === openItem);
-    const timer = live ? `<div class="timer num" id="timer" aria-hidden="true"></div>` : '';
+    const timer = !live ? '' : s.restUntil ? `<div class="resting k-${esc(s.kind)}" id="resting"><span class="left num" id="left"></span><span id="restmsg" role="status"></span><button class="chip" data-act="rest-more">+30 s</button><button class="chip" data-act="rest-skip" id="restskip">Skip</button><i id="restbar"></i></div>` : `<div class="timer num" id="timer" aria-hidden="true"></div>`;
     if (!live) bar(`<button class="btn" data-act="saved">Done editing</button>`);
     else if (next && (!cur || settled(cur))) bar(timer + `<button class="btn" data-act="open" data-id="${esc(next.id)}">Next: ${esc(label(next))}</button>`);
     else bar(timer + `<button class="btn ${shown.length && shown.every(settled) ? '' : 'line'}" data-act="finish">Finish workout</button>`);
@@ -326,7 +367,7 @@ function openCard(s, i) {
   if (left.length > 1 && left.every(x => x.v != null)) h += `<button class="btn line" data-act="all">Log ${d ? 'the rest' : 'all ' + i.sets.length + ' sets'} as shown</button>`;
   if (d && e.cat !== 'Mobility' && e.cat !== 'Prep' && !i.test) h += `<div><p class="small muted" id="fl" style="margin-bottom:6px">How many good reps were left?</p><div class="feel" role="group" aria-labelledby="fl">${[['easy', 'Easy', '4 or more'], ['good', 'Good', '2 or 3'], ['hard', 'Hard', '0 or 1']].map(([k, a, b]) => `<button class="chip" data-act="feel" data-k="${k}" aria-pressed="${i.feel === k}">${a}<small>${b}</small></button>`).join('')}</div></div>`;
   h += `<input class="field" id="memo" placeholder="Add a note" aria-label="Note for this exercise" value="${esc(i.memo)}" autocomplete="off">`;
-  h += `<div class="row"><button class="chip" data-act="swap">Swap</button><button class="chip" data-act="plus">Add set</button>${i.sets.length > 1 && !i.sets[i.sets.length - 1].done ? '<button class="chip" data-act="minus">Remove set</button>' : ''}${d ? '' : '<button class="chip" data-act="skip-ex">Skip</button>'}</div></div></div>`;
+  h += `<div class="row"><button class="chip" data-act="swap">Swap</button><button class="chip" data-act="rest">${restFor(i) ? 'Rest ' + clock(restFor(i)) : 'No timer'}</button><button class="chip" data-act="plus">Add set</button>${i.sets.length > 1 && !i.sets[i.sets.length - 1].done ? '<button class="chip" data-act="minus">Remove set</button>' : ''}${d ? '' : '<button class="chip" data-act="skip-ex">Skip</button>'}</div></div></div>`;
   return h;
 }
 const weighted = i => !['min', 'time', 'cm'].includes(i.unit);
@@ -361,7 +402,7 @@ function backupNotice() {
 }
 async function exportData() {
   const at = new Date().toISOString();
-  const data = { app: 'training-log', format: 1, exportedAt: at, block: meta('block') || null, plan: Object.values(db.plan), sessions: Object.values(db.sessions), exercises: Object.values(db.exercises) };
+  const data = { app: 'training-log', format: 1, exportedAt: at, block: meta('block') || null, plan: Object.values(db.plan), sessions: Object.values(db.sessions), exercises: Object.values(db.exercises), settings: { rest: meta('rest') || {} } };
   const name = 'training-backup-' + today() + '.json', file = new File([JSON.stringify(data, null, 1)], name, { type: 'application/json' });
   try {
     if (/iPhone|iPad|Android/.test(navigator.userAgent) && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
@@ -384,6 +425,8 @@ async function importData(text) {
   const p = newer('plan', plan), s = newer('sessions', ses).map(x => x.status === 'active' && running && x.id !== running.id ? { ...x, status: 'done' } : x), e = newer('exercises', exs);
   if (p.length) await db.put('plan', p); if (s.length) await db.put('sessions', s); if (e.length) await db.put('exercises', e);
   if (d.block && Array.isArray(d.block.phases) && (!meta('block') || d.exportedAt > (meta('blockAt') || ''))) { await setMeta('block', d.block); await setMeta('blockAt', d.exportedAt || ''); }
+  const rest = Object.entries(d.settings?.rest || {}).filter(([k, v]) => /^[\w-]{1,80}$/.test(k) && REST_CHOICES.includes(v));
+  if (rest.length) await setMeta('rest', { ...Object.fromEntries(rest), ...meta('rest') });
   navigator.storage?.persist?.().catch(() => {});
   closeSheet(); go('#today'); toast(`Loaded ${p.length} planned days and ${s.length} workouts`);
 }
@@ -422,10 +465,17 @@ const acts = {
     const [s, i] = current(), n = +b.dataset.n, x = i.sets[n];
     if (!x.done && x.v == null) { editing = n; render(); $(`[data-set=v][data-n="${n}"],[data-set=mm][data-n="${n}"]`)?.focus(); return; }
     x.done = !x.done; x.at = x.done ? new Date().toISOString() : undefined; editing = null;
-    if (x.done) s.lastSetAt = x.at;
+    if (s.status === 'active') { if (x.done) { s.lastSetAt = x.at; startRest(s, i); } else stopRest(s); }
     render(); await saveSession(s);
   },
-  async all() { const [s, i] = current(), at = new Date().toISOString(); i.sets.forEach(x => { if (!x.done) { x.done = true; x.at = at; } }); s.lastSetAt = at; editing = null; render(); await saveSession(s); },
+  async all() { const [s, i] = current(), at = new Date().toISOString(); i.sets.forEach(x => { if (!x.done) { x.done = true; x.at = at; } }); s.lastSetAt = at; stopRest(s); editing = null; render(); await saveSession(s); },
+  async 'rest-more'() { const s = current()[0], from = Math.max(Date.now(), +new Date(s.restUntil)); s.restUntil = new Date(from + 30000).toISOString(); s.restSec = Math.max(s.restSec, Math.ceil((from + 30000 - Date.now()) / 1000)); sound.ready(); render(); await saveSession(s); },
+  async 'rest-skip'() { const s = current()[0]; stopRest(s); render(); await saveSession(s); },
+  rest() {
+    const i = current()[1], now = restFor(i);
+    openSheet(`<div class="top"><h2>Rest after each set</h2><button class="link" data-act="close">Cancel</button></div><p class="muted">${esc(label(i))}. Your choice is remembered for next time.</p><div class="restpick">${REST_CHOICES.map(n => `<button class="chip num" data-act="rest-set" data-n="${n}" aria-pressed="${n === now}">${n ? clock(n) : 'No timer'}</button>`).join('')}</div>`);
+  },
+  async 'rest-set'(b) { const i = current()[1]; await setMeta('rest', { ...meta('rest'), [i.ex]: +b.dataset.n }); closeSheet(); render(); },
   async bump(b) {
     const [s, i] = current(), n = +b.dataset.n, k = b.dataset.k, x = i.sets[n], d = +b.dataset.d;
     const val = k === 'mm' ? Math.floor((x.v || 0) / 60) : k === 'ss' ? (x.v || 0) % 60 : k === 'w' ? show(x.w, i.lb) : x[k];
@@ -461,7 +511,7 @@ const acts = {
     const s = current()[0], n = s.items.reduce((a, i) => a + doneSets(i).length, 0), left = s.items.filter(i => !settled(i) && !i.opt).length;
     openSheet(`<h2>Finish ${esc(s.title)}?</h2><p>${n} ${n === 1 ? 'set' : 'sets'} logged.${left ? ` ${left} ${left === 1 ? 'exercise isn’t' : 'exercises aren’t'} complete, and that’s fine.` : ''}</p><div class="stack"><textarea class="field" id="snote" placeholder="How did it go? Anything sore?" aria-label="Workout note">${esc(s.note)}</textarea>${n ? '<button class="btn" data-act="finished">Save workout</button>' : ''}<button class="btn line" data-act="close">Keep going</button><button class="link" data-act="discard">Discard this workout</button></div>`);
   },
-  async finished() { const s = current()[0]; s.note = $('#snote').value.trim(); s.status = 'done'; s.finishedAt = new Date().toISOString(); await saveSession(s); closeSheet(); go('#today'); toast('Workout saved'); },
+  async finished() { const s = current()[0]; s.note = $('#snote').value.trim(); s.status = 'done'; stopRest(s); s.finishedAt = new Date().toISOString(); await saveSession(s); closeSheet(); go('#today'); toast('Workout saved'); },
   async discard() { const s = current()[0]; s.deleted = true; s.status = 'discarded'; await saveSession(s); closeSheet(); go('#today'); toast('Discarded', 'Undo', async () => { s.deleted = false; s.status = 'active'; await saveSession(s); go('#log/' + s.id); }); },
   async delete(b) { const s = db.sessions[b.dataset.id]; s.deleted = true; await saveSession(s); go('#history'); toast('Deleted', 'Undo', async () => { s.deleted = false; await saveSession(s); render(); }); },
   editlog(b) { quick = false; openItem = null; go('#log/' + b.dataset.id); },
@@ -521,13 +571,26 @@ let toastT, toastFn;
 const hideToast = () => $('#toast').classList.remove('show');
 function toast(msg, label, fn) { toastFn = fn; $('#toast').innerHTML = esc(msg) + (label ? `<button data-act="toastact">${esc(label)}</button>` : ''); $('#toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(hideToast, label ? 7000 : 3000); }
 const bar = h => { $('#bar').innerHTML = `<div class="in">${h}</div>`; };
+let beeped = '';
+function tickRest() {
+  const s = active(); if (!s?.restUntil) return;
+  const left = (new Date(s.restUntil) - Date.now()) / 1000;
+  if (left <= 0 && beeped !== s.restUntil) { beeped = s.restUntil; if (left > -3) sound.beep(); }
+  const box = $('#resting'); if (!box || current()[0] !== s) return;
+  const over = left <= 0, msg = over ? 'Rest is over' : 'Rest';
+  box.classList.toggle('over', over);
+  $('#left').textContent = over ? 'Go' : clock(Math.ceil(left));
+  if ($('#restmsg').textContent !== msg) { $('#restmsg').textContent = msg; $('#restskip').textContent = over ? 'OK' : 'Skip'; }
+  $('#restbar').style.transform = `scaleX(${over ? 1 : Math.min(1, left / s.restSec)})`;
+}
 function tickTimer() {
+  tickRest();
   const el = $('#timer'); if (!el) return;
   const s = current()[0]; if (!s?.lastSetAt) { el.innerHTML = ''; return; }
   const sec = Math.max(0, (Date.now() - new Date(s.lastSetAt)) / 1000);
   el.innerHTML = sec > 3600 ? '' : `${clock(Math.floor(sec))}<small>since last set</small>`;
 }
-setInterval(tickTimer, 1000);
+setInterval(tickTimer, 250);
 const route = () => (location.hash.slice(1) || 'today').split('/').map(decodeURIComponent);
 let lastRoute = '', lock = null;
 function render() {
