@@ -128,18 +128,37 @@ const lastLoad = (id, skipSession) => {
 
 /* ---------- Progress ---------- */
 /* Read a weight and reps or seconds out of a note imported as text, such as "3x5 at 100 kg" or "225 lb x 3".
-   Only numbers with a clear unit are trusted; anything else stays as text. Weights come back in kg. */
-function readRaw(text) {
-  const t = String(text).toLowerCase().replace(/×/g, 'x'), U = '(kg|kgs|kilos?|lbs?|pounds?|#)(?![a-z])';
-  const ws = [...t.matchAll(new RegExp('(\\d+(?:[.,]\\d+)?)\\s*' + U, 'g'))].map(m => { const n = +m[1].replace(',', '.'); return /^(lb|pound|#)/.test(m[2]) ? round(n / LB, 3) : n; });
-  const vs = [
-    ...[...t.matchAll(/(\d+)\s*x\s*(\d+)(?![\d.,]*\s*(?:kg|kilo|lb|pound|#))/g)].map(m => +m[2]),
-    ...[...t.matchAll(new RegExp(U + '\\s*x\\s*(\\d+)', 'g'))].map(m => +m[2]),
-    ...[...t.matchAll(/(\d+)\s*(?:reps?\b|@)/g)].map(m => +m[1])
-  ];
-  const ss = [...t.matchAll(/(\d+(?:\.\d+)?)\s*(s|sec|secs|seconds|min|mins|minutes)(?![a-z])/g)].map(m => /^m/.test(m[2]) ? +m[1] * 60 : +m[1]);
-  if (!ws.length && !vs.length && !ss.length) return null;
-  return { w: ws.length ? Math.max(...ws) : null, v: vs.length ? Math.max(...vs) : null, s: ss.length ? Math.max(...ss) : null };
+   Weights need a unit, or an @ in front. A bare @ weight takes the unit written elsewhere in the same note, else lb
+   for med balls, else kg. "@40s" is a weight, not seconds. "x2" right after a weight is one in each hand or 2 sets,
+   and a capital "X3" is 3 sets, so neither counts as reps. Parts split by "//", ";" or ", " are read on their own, so
+   the reps that go with the heaviest weight are the ones shown. Anything else stays as text. Weights come back in kg. */
+function readRaw(text, id) {
+  const U = '(kg|kgs|kilos?|lbs?|pounds?|#)(?![a-wyz]|x[a-z])', isLb = u => /^(lb|pound|#)/.test(u), NUM = '(\\d+(?:[.,]\\d+)?)';
+  const all = String(text).replace(/×/g, 'x').replace(/\sX\s*\d+(?![\d.])/g, ' ').toLowerCase();
+  const units = [...all.matchAll(new RegExp('\\d\\s*' + U, 'g'))].map(m => m[1]);
+  const bareLb = units.length ? units.every(isLb) : id != null && exercise(id).group === 'med-ball';
+  const read = t => {
+    const ws = [
+      ...[...t.matchAll(new RegExp(NUM + '\\s*' + U, 'g'))].map(m => [m[1], isLb(m[2])]),
+      ...[...t.matchAll(new RegExp('@\\s*' + NUM + '(?![\\d.,]|\\s*' + U + '|\\s*x\\s*\\d+(?:[.,]\\d+)?\\s*' + U + ')', 'g'))].map(m => [m[1], bareLb])
+    ].map(([n, lb]) => { n = +n.replace(',', '.'); return lb ? round(n / LB, 3) : n; });
+    const r = t.replace(new RegExp('((?:@\\s*|\\d\\s*' + U + ')[\\d.,]*)\\s*x\\s*2(?![\\d.])', 'g'), '$1');
+    const vs = [
+      ...[...r.matchAll(/(?<![\d.,])(\d+)\s*x\s*(\d+)(?![\d.,]*\s*(?:kg|kilo|lb|pound|#))/g)].map(m => +m[2]),
+      ...[...r.matchAll(new RegExp(U + '\\s*x\\s*(\\d+)', 'g'))].map(m => +m[2]),
+      ...[...r.matchAll(/(?:^|[\s(/])x\s*(\d+)(?![\d.,]*\s*(?:kg|kilo|lb|pound|#|laps?\b))/g)].map(m => +m[1]),
+      ...[...r.matchAll(/(\d+)\s*(?:reps?\b|@|\/\s*(?:leg|arm|side)\b)/g)].map(m => +m[1]),
+      ...[...r.matchAll(/^(\d+)\s+(?!(?:kgs?|kilos?|lbs?|pounds?|s|secs?|seconds?|mins?|minutes?|mi|miles?|m|laps?|rounds?|sets?)\b)[a-z]/g)].map(m => +m[1])
+    ];
+    const ss = [...t.matchAll(/(?<![\d.@])(\d+(?:\.\d+)?)\s*(s|sec|secs|seconds|min|mins|minutes)(?![a-z])/g)].map(m => /^m/.test(m[2]) ? +m[1] * 60 : +m[1]);
+    const max = a => a.length ? Math.max(...a) : null;
+    return { w: max(ws), v: max(vs), s: max(ss) };
+  };
+  const whole = read(all);
+  if (whole.w == null && whole.v == null && whole.s == null) return null;
+  if (whole.w == null) return whole;
+  const top = all.split(/\s*(?:\/\/|;|,\s)\s*/).map(read).filter(p => p.w === whole.w).reduce((a, p) => (p.v ?? 0) > (a.v ?? 0) ? p : a);
+  return { ...whole, v: top.v ?? whole.v };
 }
 /* One point per workout: the heaviest set for lifts with weight, otherwise the best reps, seconds or distance. */
 function progress(id) {
@@ -149,7 +168,8 @@ function progress(id) {
     let best = null, fromText = false, raw = [];
     for (const i of h.items) {
       if (i.test) tests.push({ date: h.s.date, text: entryText(i, false) });
-      if (i.raw) { const r = readRaw(i.raw); if (r) { best = better(best, r); fromText = true; raw.push(i.raw); } else unread.push({ date: h.s.date, text: i.raw }); continue; }
+      if (i.raw && i.ex !== id) continue; // a note shared by several exercises charts only the first, so its numbers can't land on the wrong lift
+      if (i.raw) { const r = readRaw(i.raw, id); if (r) { best = better(best, r); fromText = true; raw.push(i.raw); } else unread.push({ date: h.s.date, text: i.raw }); continue; }
       lb = !!i.lb;
       for (const x of doneSets(i)) best = better(best, { w: x.w ?? null, v: i.unit === 'reps' ? x.v : null, s: ['s', 'min', 'time'].includes(i.unit) ? (i.unit === 'min' ? x.v * 60 : x.v) : null, m: i.unit === 'm' ? x.v : null, lower: i.unit === 'time' });
     }
@@ -159,8 +179,13 @@ function progress(id) {
   const key = pts.some(p => p.w != null) ? 'w' : ['s', 'min', 'time'].includes(u) ? 's' : u === 'm' ? 'm' : 'v';
   const lower = pts.some(p => p.lower);
   const shown = pts.filter(p => p[key] != null).map(p => ({ ...p, y: p[key] }));
-  pts.filter(p => p[key] == null && p.raw).forEach(p => unread.push({ date: p.date, text: p.raw }));
-  return { pts: shown, key, lb, lower, unread, tests };
+  // On a weight chart, a note with reps and no weight was bodyweight or a band: left off, not unclear.
+  if (key !== 'w') pts.filter(p => p[key] == null && p.raw).forEach(p => unread.push({ date: p.date, text: p.raw }));
+  /* Charts are for lifts you load, distances and timed holds. Reps-only work, drills, stretches and sessions in minutes
+     are listed in History instead. Notes with no numbers, or bodyweight warm-ups, aren't flagged as unclear. */
+  const charted = !['mobility', 'drill'].includes(exercise(id).group) && (key === 'w' || key === 'm' || (key === 's' && u !== 'min'));
+  const unclear = charted ? unread.filter(x => /\d/.test(x.text) && !/\b(bw|bodyweight|body weight)\b/i.test(x.text)) : [];
+  return { pts: charted ? shown : [], key, lb, lower, unread: unclear, tests };
 }
 function better(a, b) {
   if (!a) return { ...b };

@@ -69,12 +69,23 @@
   check('own exercises: sides match the library', SIDES.map(x => x[0]).filter(Boolean).every(sd => Object.values(library).some(e => e.side === sd)), true);
 
   /* ---------- Progress ---------- */
-  const rr = t => { const r = readRaw(t); return r && [r.w == null ? null : round(r.w, 1), r.v, r.s]; };
+  const rr = (t, id) => { const r = readRaw(t, id); return r && [r.w == null ? null : round(r.w, 1), r.v, r.s]; };
   check('notes: 3x5 at 100 kg', rr('3x5 at 100 kg'), [100, 5, null]);
   check('notes: 225 lb x 3', rr('225 lb x 3'), [102.1, 3, null]);
   check('notes: 5 @ 100kg', rr('5 @ 100kg'), [100, 5, null]);
   check('notes: 3×8 with 22.5kg', rr('3×8 with 22.5kg'), [22.5, 8, null]);
-  check('notes: heaviest of several', rr('3x5 100kg, 1x3 110kg'), [110, 5, null]);
+  check('notes: heaviest of several, with its own reps', rr('3x5 100kg, 1x3 110kg'), [110, 3, null]);
+  check('notes: kg right before x2', rr('BSS 3x8 @27.5kgx2'), [27.5, 8, null]);
+  check('notes: a bare @ weight is kg', rr('SL DB RDL 3x6 @20 opp hand'), [20, 6, null]);
+  check('notes: @x2 is one in each hand, not reps', rr('BSS 3x6/leg @12.5x2 // @15x2 // @15x2'), [15, 6, null]);
+  check('notes: reps from the heaviest part', rr('Keiser Seated Knee Extension @39 x10 // @32 x12 // @25 x15 // @11 x30 (failure)'), [39, 10, null]);
+  check('notes: capital X is sets', rr('BSS @20x2 x8/leg // @25x2 x8/leg X2'), [25, 8, null]);
+  check('notes: x2 after a weight is sets', rr('Lat pulldowns 3x8 @32 // @41 x2'), [41, 8, null]);
+  check('notes: a bare @ weight takes the unit of the note', rr('4x8 @135lbs // @185lbs // @205 X2 // x6 @225'), [102.1, 6, null]);
+  check('notes: med balls are lb unless written', [rr('Med Ball slams (explosive) 3x10 @15', 'med-ball-slam'), rr('SL RDL ball-drop 3x8 @5kg ball', 'med-ball-slam')], [[6.8, 10, null], [5, 8, null]]);
+  check('notes: @40s is a weight, not seconds', rr('small barbell row @40s 10, supine grip @40s x10'), [40, 10, null]);
+  check('notes: @2x12kg is 12 kg', rr('slider rev lunge @2x12kg 3x10B'), [12, 10, null]);
+  check('notes: reps per arm or leg, or first in the note', [rr('20 face pulls /arm'), rr('sl full rom knee extension 10 /leg')], [[null, 20, null], [null, 10, null]]);
   check('notes: 3x45s plank', rr('3x45s'), [null, 45, 45]);
   check('notes: nothing clear', rr('felt strong today'), null);
   check('notes: a number without a unit is not a weight', rr('100x5')[0], null);
@@ -84,18 +95,25 @@
   const ses = (id, date, items) => ({ id, date, status: 'done', items });
   db.sessions = {
     a: ses('a', '2026-10-01', [{ ex: 'back-squat', raw: '3x5 at 95 kg' }]),
-    b: ses('b', '2026-10-08', [{ ex: 'back-squat', raw: 'heavy singles, felt good' }]),
+    b: ses('b', '2026-10-08', [{ ex: 'back-squat', raw: 'heavy singles, 3 of them' }, { ex: 'back-squat', raw: 'felt good' }, { ex: 'back-squat', raw: 'warmup bw x10' }]),
     c: ses('c', '2026-11-01', [{ ex: 'back-squat', unit: 'reps', sets: [{ v: 5, w: 100, done: true }, { v: 3, w: 105, done: true }, { v: 5, w: 110, done: false }] }]),
     d: ses('d', '2026-12-01', [{ ex: 'back-squat', unit: 'reps', test: true, sets: [{ v: 1, w: 130, done: true }] }])
   };
   const pr = progress('back-squat');
   check('progress: one point per workout, oldest first', pr.pts.map(p => [p.date, p.y, p.v, p.fromText]), [['2026-10-01', 95, 5, true], ['2026-11-01', 105, 3, false], ['2026-12-01', 130, 1, false]]);
-  check('progress: unclear notes are listed, not guessed', pr.unread.map(u => u.text), ['heavy singles, felt good']);
+  check('progress: unclear notes are listed, not guessed; no numbers or bodyweight are not unclear', pr.unread.map(u => u.text), ['heavy singles, 3 of them']);
   check('progress: tests are kept for comparing', pr.tests.length, 1);
   check('progress: headline', /Heaviest set: 130 kg × 1.*Up 35 kg since Oct 1/.test(progressBlock('back-squat')), true);
   check('progress: chart draws hollow dots for notes', (progressBlock('back-squat').match(/class="hollow"/g) || []).length, 1);
   db.sessions = { e: ses('e', '2026-11-01', [{ ex: 'plank', unit: 's', sets: [{ v: 45, done: true }] }]), f: ses('f', '2026-11-08', [{ ex: 'plank', unit: 's', sets: [{ v: 60, done: true }] }]) };
   check('progress: timed holds chart seconds', progress('plank').pts.map(p => p.y), [45, 60]);
+  db.sessions = {
+    l: ses('l', '2026-11-01', [{ ex: 'pogo', raw: '50 pogos' }, { ex: 'triangle-stretch', raw: '2x45s' }, { ex: 'preacher-curl', also: ['biceps-curl'], raw: 'preacher curls 12 @32; alt biceps curl 6ea @12.5' }]),
+    m: ses('m', '2026-11-08', [{ ex: 'pogo', raw: '60 pogos' }, { ex: 'triangle-stretch', raw: '2x60s' }, { ex: 'preacher-curl', raw: 'preacher curls 10 @36' }])
+  };
+  check('progress: no chart for reps-only work or stretches', [progressBlock('pogo'), progressBlock('triangle-stretch')], ['', '']);
+  check('progress: a shared note charts only its first exercise', [progress('preacher-curl').pts.map(p => p.y), progress('biceps-curl').pts.length], [[32, 36], 0]);
+  check('progress: lifts you load still chart', progressBlock('preacher-curl').includes('<svg'), true);
   /* ---------- Bests and max sets ---------- */
   const sq5 = (w, v, extra = {}) => ({ v, w, done: true, ...extra });
   db.sessions = {
