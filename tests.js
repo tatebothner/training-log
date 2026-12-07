@@ -68,6 +68,37 @@
   check('own exercises: every unit on offer works in the set editor', UNITS.every(([u, t]) => editor({ unit: u, sets: [] }, { v: 1 }, 0).includes(u === 'reps' ? 'Reps' : t)), true);
   check('own exercises: sides match the library', SIDES.map(x => x[0]).filter(Boolean).every(sd => Object.values(library).some(e => e.side === sd)), true);
 
+  /* ---------- Progress ---------- */
+  const rr = t => { const r = readRaw(t); return r && [r.w == null ? null : round(r.w, 1), r.v, r.s]; };
+  check('notes: 3x5 at 100 kg', rr('3x5 at 100 kg'), [100, 5, null]);
+  check('notes: 225 lb x 3', rr('225 lb x 3'), [102.1, 3, null]);
+  check('notes: 5 @ 100kg', rr('5 @ 100kg'), [100, 5, null]);
+  check('notes: 3×8 with 22.5kg', rr('3×8 with 22.5kg'), [22.5, 8, null]);
+  check('notes: heaviest of several', rr('3x5 100kg, 1x3 110kg'), [110, 5, null]);
+  check('notes: 3x45s plank', rr('3x45s'), [null, 45, 45]);
+  check('notes: nothing clear', rr('felt strong today'), null);
+  check('notes: a number without a unit is not a weight', rr('100x5')[0], null);
+
+  // Made-up workouts, in memory only, then the real ones are put back.
+  const realSessions = db.sessions;
+  const ses = (id, date, items) => ({ id, date, status: 'done', items });
+  db.sessions = {
+    a: ses('a', '2026-10-01', [{ ex: 'back-squat', raw: '3x5 at 95 kg' }]),
+    b: ses('b', '2026-10-08', [{ ex: 'back-squat', raw: 'heavy singles, felt good' }]),
+    c: ses('c', '2026-11-01', [{ ex: 'back-squat', unit: 'reps', sets: [{ v: 5, w: 100, done: true }, { v: 3, w: 105, done: true }, { v: 5, w: 110, done: false }] }]),
+    d: ses('d', '2026-12-01', [{ ex: 'back-squat', unit: 'reps', test: true, sets: [{ v: 1, w: 130, done: true }] }])
+  };
+  const pr = progress('back-squat');
+  check('progress: one point per workout, oldest first', pr.pts.map(p => [p.date, p.y, p.v, p.fromText]), [['2026-10-01', 95, 5, true], ['2026-11-01', 105, 3, false], ['2026-12-01', 130, 1, false]]);
+  check('progress: unclear notes are listed, not guessed', pr.unread.map(u => u.text), ['heavy singles, felt good']);
+  check('progress: tests are kept for comparing', pr.tests.length, 1);
+  check('progress: headline', /Heaviest set: 130 kg × 1.*Up 35 kg since Oct 1/.test(progressBlock('back-squat')), true);
+  check('progress: chart draws hollow dots for notes', (progressBlock('back-squat').match(/class="hollow"/g) || []).length, 1);
+  db.sessions = { e: ses('e', '2026-11-01', [{ ex: 'plank', unit: 's', sets: [{ v: 45, done: true }] }]), f: ses('f', '2026-11-08', [{ ex: 'plank', unit: 's', sets: [{ v: 60, done: true }] }]) };
+  check('progress: timed holds chart seconds', progress('plank').pts.map(p => p.y), [45, 60]);
+  db.sessions = realSessions;
+  check('progress: real workouts put back', db.sessions === realSessions, true);
+
   /* ---------- Backups (only files that are refused, so nothing is written) ---------- */
   const toastText = () => $('#toast').textContent;
   await importData('not json'); check('backup: refuses a file that is not JSON', toastText(), 'That file isn’t a training file.');

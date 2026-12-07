@@ -126,6 +126,85 @@ const lastLoad = (id, skipSession) => {
   return null;
 };
 
+/* ---------- Progress ---------- */
+/* Read a weight and reps or seconds out of a note imported as text, such as "3x5 at 100 kg" or "225 lb x 3".
+   Only numbers with a clear unit are trusted; anything else stays as text. Weights come back in kg. */
+function readRaw(text) {
+  const t = String(text).toLowerCase().replace(/×/g, 'x'), U = '(kg|kgs|kilos?|lbs?|pounds?|#)(?![a-z])';
+  const ws = [...t.matchAll(new RegExp('(\\d+(?:[.,]\\d+)?)\\s*' + U, 'g'))].map(m => { const n = +m[1].replace(',', '.'); return /^(lb|pound|#)/.test(m[2]) ? round(n / LB, 3) : n; });
+  const vs = [
+    ...[...t.matchAll(/(\d+)\s*x\s*(\d+)(?![\d.,]*\s*(?:kg|kilo|lb|pound|#))/g)].map(m => +m[2]),
+    ...[...t.matchAll(new RegExp(U + '\\s*x\\s*(\\d+)', 'g'))].map(m => +m[2]),
+    ...[...t.matchAll(/(\d+)\s*(?:reps?\b|@)/g)].map(m => +m[1])
+  ];
+  const ss = [...t.matchAll(/(\d+(?:\.\d+)?)\s*(s|sec|secs|seconds|min|mins|minutes)(?![a-z])/g)].map(m => /^m/.test(m[2]) ? +m[1] * 60 : +m[1]);
+  if (!ws.length && !vs.length && !ss.length) return null;
+  return { w: ws.length ? Math.max(...ws) : null, v: vs.length ? Math.max(...vs) : null, s: ss.length ? Math.max(...ss) : null };
+}
+/* One point per workout: the heaviest set for lifts with weight, otherwise the best reps, seconds or distance. */
+function progress(id) {
+  const pts = [], unread = [], tests = [];
+  let lb = false;
+  for (const h of [...historyOf(id)].reverse()) {
+    let best = null, fromText = false, raw = [];
+    for (const i of h.items) {
+      if (i.test) tests.push({ date: h.s.date, text: entryText(i, false) });
+      if (i.raw) { const r = readRaw(i.raw); if (r) { best = better(best, r); fromText = true; raw.push(i.raw); } else unread.push({ date: h.s.date, text: i.raw }); continue; }
+      lb = !!i.lb;
+      for (const x of doneSets(i)) best = better(best, { w: x.w ?? null, v: i.unit === 'reps' ? x.v : null, s: ['s', 'min', 'time'].includes(i.unit) ? (i.unit === 'min' ? x.v * 60 : x.v) : null, m: i.unit === 'm' ? x.v : null, lower: i.unit === 'time' });
+    }
+    if (best) pts.push({ date: h.s.date, ...best, fromText, raw: raw.join('; ') });
+  }
+  const u = exercise(id).unit;
+  const key = pts.some(p => p.w != null) ? 'w' : ['s', 'min', 'time'].includes(u) ? 's' : u === 'm' ? 'm' : 'v';
+  const lower = pts.some(p => p.lower);
+  const shown = pts.filter(p => p[key] != null).map(p => ({ ...p, y: p[key] }));
+  pts.filter(p => p[key] == null && p.raw).forEach(p => unread.push({ date: p.date, text: p.raw }));
+  return { pts: shown, key, lb, lower, unread, tests };
+}
+function better(a, b) {
+  if (!a) return { ...b };
+  const out = { ...a };
+  if (b.w != null && (a.w == null || b.w > a.w || (b.w === a.w && (b.v ?? 0) > (a.v ?? 0)))) { out.w = b.w; out.v = b.v; }
+  else if (a.w == null && b.w == null && b.v != null && (a.v == null || b.v > a.v)) out.v = b.v;
+  if (b.s != null && (a.s == null || (b.lower ? b.s < a.s : b.s > a.s))) out.s = b.s;
+  if (b.m != null && (a.m == null || b.m > a.m)) out.m = b.m;
+  out.lower = a.lower || b.lower;
+  return out;
+}
+const progValue = (p, key, lb) => key === 'w' ? load(p.w, false, lb) + (p.v ? ' × ' + p.v : '') : key === 'v' ? p.v + ' reps' : key === 's' ? (p.s >= 60 ? clock(p.s) : p.s + ' s') : p.m + ' m';
+/* A small line chart drawn here, so nothing has to download. Solid dots were logged in the app, hollow ones read from notes. */
+function chart(pts, key, lb) {
+  const W = 320, H = 150, L = 44, R = 10, T = 12, B = 26;
+  const ys = pts.map(p => key === 'w' ? show(p.y, lb) : p.y), lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo) * 0.15 || Math.max(1, hi * 0.1);
+  const y0 = lo - pad, y1 = hi + pad, ts = pts.map(p => +day(p.date)), t0 = Math.min(...ts), t1 = Math.max(...ts);
+  const X = t => L + (t1 === t0 ? (W - L - R) / 2 : (t - t0) / (t1 - t0) * (W - L - R)), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
+  const fmtY = v => key === 's' && v >= 60 ? clock(Math.round(v)) : String(round(v, 1));
+  const line = pts.map((p, n) => `${n ? 'L' : 'M'}${X(ts[n]).toFixed(1)},${Y(ys[n]).toFixed(1)}`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${pts.length} workouts from ${short(pts[0].date)} to ${short(pts.at(-1).date)}, between ${fmtY(lo)} and ${fmtY(hi)}`)}">` +
+    `<line x1="${L}" x2="${W - R}" y1="${Y(hi)}" y2="${Y(hi)}" class="grid"/><line x1="${L}" x2="${W - R}" y1="${Y(lo)}" y2="${Y(lo)}" class="grid"/>` +
+    `<text x="${L - 6}" y="${Y(hi) + 4}" text-anchor="end">${esc(fmtY(hi))}</text><text x="${L - 6}" y="${Y(lo) + 4}" text-anchor="end">${esc(fmtY(lo))}</text>` +
+    `<path d="${line}" class="line"/>` + pts.map((p, n) => `<circle cx="${X(ts[n]).toFixed(1)}" cy="${Y(ys[n]).toFixed(1)}" r="4.5" class="${p.fromText ? 'hollow' : 'dot'}"/>`).join('') +
+    `<text x="${L}" y="${H - 6}">${esc(short(pts[0].date))}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${esc(short(pts.at(-1).date))}</text></svg>`;
+}
+function progressBlock(id) {
+  const { pts, key, lb, lower, unread, tests } = progress(id);
+  if (!pts.length && !tests.length && !unread.length) return '';
+  let h = '<h2 class="part">Progress</h2>';
+  if (pts.length) {
+    const best = pts.reduce((a, p) => (lower ? p.y < a.y : p.y > a.y) || (p.y === a.y && key === 'w' && (p.v ?? 0) > (a.v ?? 0)) ? p : a), first = pts[0], last = pts.at(-1);
+    const label = { w: 'Heaviest set', v: 'Most reps', s: lower ? 'Best time' : 'Longest', m: 'Farthest' }[key];
+    const diff = last.y - first.y, unit = key === 'w' ? (lb ? ' lb' : ' kg') : key === 'v' ? ' reps' : key === 'm' ? ' m' : ' s';
+    const change = pts.length > 1 && diff ? `${(diff > 0) !== lower ? 'Up' : 'Down'} ${key === 'w' ? show(Math.abs(diff), lb) : key === 's' && Math.abs(diff) >= 60 ? clock(Math.abs(diff)) : round(Math.abs(diff), 1)}${key === 's' && Math.abs(diff) >= 60 ? '' : unit} since ${short(first.date)}.` : pts.length > 1 ? `Same as ${short(first.date)}.` : '';
+    h += `<p class="prog"><b>${label}: ${esc(progValue(best, key, lb))}</b>, ${short(best.date)}. ${esc(change)}</p>`;
+    if (pts.length > 1) h += chart(pts, key, lb) + (pts.some(p => p.fromText) ? '<p class="small muted">Hollow dots were read from your notes.</p>' : '');
+  }
+  if (tests.length > 1) h += `<p class="prog"><b>Tests:</b> ${esc(short(tests[0].date))}, ${esc(tests[0].text)}. Latest ${esc(short(tests.at(-1).date))}, ${esc(tests.at(-1).text)}.</p>`;
+  else if (tests.length) h += `<p class="prog"><b>Baseline test</b> ${esc(short(tests[0].date))}: ${esc(tests[0].text)}. Retest to compare.</p>`;
+  if (unread.length) h += `<p class="small muted">Not on the chart, because the numbers weren’t clear: ${unread.map(u => esc(short(u.date) + ', “' + u.text + '”')).join('; ')}.</p>`;
+  return h;
+}
+
 /* ---------- Rest ---------- */
 /* Seconds of rest after a set. Your own choice for an exercise wins, then the plan's note, then these defaults. 0 means no timer. */
 const REST_ID = { 'back-squat': 180, 'trap-bar-deadlift': 180, deadlift: 180, 'bench-press': 120, 'push-press': 120, 'overhead-press': 120, 'knee-extension-sl': 30, pogo: 30, 'pogo-sl': 30, 'shuttle-5-10-5': 120, 'face-pull': 45, strides: 0 };
@@ -359,7 +438,7 @@ const screens = {
   exercise(id) {
     const e = exercise(id), h = historyOf(id), mine = db.exercises[id];
     if (mine) bar(`<button class="btn line" data-act="ex-edit" data-id="${esc(id)}">Edit ${esc(e.name)}</button>`);
-    return `<a class="back" href="#exercises" aria-label="Back to exercises">‹</a><h1>${esc(e.name)}</h1><p class="muted">${esc(e.cat)}${e.gear && e.gear !== 'none' ? ', ' + esc(e.gear) : ''}${mine ? ', ' + esc(UNITS.find(u => u[0] === e.unit)?.[1].toLowerCase() || e.unit) + (e.side ? ' per ' + esc(e.side) : '') : ''}</p>${e.cue ? `<p class="tip">${esc(e.cue)}</p>` : ''}${e.aka.length ? `<p class="small muted">Also written as: ${esc(e.aka.join(', '))}</p>` : ''}<h2 class="part">History</h2>` +
+    return `<a class="back" href="#exercises" aria-label="Back to exercises">‹</a><h1>${esc(e.name)}</h1><p class="muted">${esc(e.cat)}${e.gear && e.gear !== 'none' ? ', ' + esc(e.gear) : ''}${mine ? ', ' + esc(UNITS.find(u => u[0] === e.unit)?.[1].toLowerCase() || e.unit) + (e.side ? ' per ' + esc(e.side) : '') : ''}</p>${e.cue ? `<p class="tip">${esc(e.cue)}</p>` : ''}${e.aka.length ? `<p class="small muted">Also written as: ${esc(e.aka.join(', '))}</p>` : ''}${progressBlock(id)}<h2 class="part">History</h2>` +
       (h.length ? h.map(x => `<div class="hist"><b><a href="#session/${esc(x.s.id)}">${short(x.s.date)}</a></b><br>${esc(x.text)}</div>`).join('') : '<p>Not logged yet.</p>');
   }
 };
