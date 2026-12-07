@@ -121,6 +121,8 @@ textarea.field{resize:vertical;min-height:80px}
 
 dialog{border:0;padding:20px 16px calc(20px + var(--safe));background:var(--floor);color:var(--ink);width:100%;max-width:560px;max-height:86dvh;margin:auto auto 0;border-radius:18px 18px 0 0;overflow:auto}
 dialog::backdrop{background:rgb(10 18 26/.55)}
+dialog .top{align-items:center;margin-bottom:6px}
+.x{flex:none;width:44px;height:44px;margin-right:-8px;border-radius:50%;display:grid;place-items:center;background:var(--sunk)}.x svg{width:18px;height:18px}
 dialog .stack{display:grid;gap:12px;margin-top:14px}
 #toast{position:fixed;left:50%;bottom:calc(var(--tabs) + var(--safe) + 84px);transform:translateX(-50%);background:var(--ink);color:var(--floor);padding:12px 18px;border-radius:10px;font-weight:500;z-index:9;display:none;width:max-content;max-width:90vw}
 #toast.show{display:block}#toast button{font-weight:600;text-decoration:underline;margin-left:10px;min-height:32px}

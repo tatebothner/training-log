@@ -7,6 +7,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
 const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const CLOSE = '<button class="x" data-act="close" aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>';
 const CHECK = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5l4.5 4.5L17 5"/></svg>';
 
 /* ---------- Dates ---------- */
@@ -439,7 +440,7 @@ sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
 let pick = null;
 function picker(title, group, cb, not) {
   pick = { group, cb, not };
-  openSheet(`<div class="top"><h2>${esc(title)}</h2><button class="link" data-act="close">Cancel</button></div><br><input class="field" type="search" id="pq" placeholder="Search all exercises" aria-label="Search all exercises" autocomplete="off"><ul class="list" id="plist">${pickList('')}</ul>`);
+  openSheet(`<div class="top"><h2>${esc(title)}</h2>${CLOSE}</div><br><input class="field" type="search" id="pq" placeholder="Search all exercises" aria-label="Search all exercises" autocomplete="off"><ul class="list" id="plist">${pickList('')}</ul>`);
 }
 function pickList(q) {
   const all = allExercises().filter(e => e.id !== pick.not), l = q ? all.filter(e => matches(e, q)) : pick.group ? all.filter(e => e.group === pick.group) : all;
@@ -473,7 +474,7 @@ const acts = {
   async 'rest-skip'() { const s = current()[0]; stopRest(s); render(); await saveSession(s); },
   rest() {
     const i = current()[1], now = restFor(i);
-    openSheet(`<div class="top"><h2>Rest after each set</h2><button class="link" data-act="close">Cancel</button></div><p class="muted">${esc(label(i))}. Your choice is remembered for next time.</p><div class="restpick">${REST_CHOICES.map(n => `<button class="chip num" data-act="rest-set" data-n="${n}" aria-pressed="${n === now}">${n ? clock(n) : 'No timer'}</button>`).join('')}</div>`);
+    openSheet(`<div class="top"><h2>Rest after each set</h2>${CLOSE}</div><p class="muted">${esc(label(i))}. Your choice is remembered for next time.</p><div class="restpick">${REST_CHOICES.map(n => `<button class="chip num" data-act="rest-set" data-n="${n}" aria-pressed="${n === now}">${n ? clock(n) : 'No timer'}</button>`).join('')}</div>`);
   },
   async 'rest-set'(b) { const i = current()[1]; await setMeta('rest', { ...meta('rest'), [i.ex]: +b.dataset.n }); closeSheet(); render(); },
   async bump(b) {
@@ -525,7 +526,7 @@ const acts = {
   async 'plan-reset'() { const p = db.plan[route()[1]]; p.date = p.orig.date; p.items = p.orig.items; delete p.orig; await savePlan(p); render(); },
   backup() {
     const last = meta('lastBackup');
-    openSheet(`<div class="top"><h2>Backup</h2><button class="link" data-act="close">Close</button></div><p>Your log lives only on this phone. Save a backup to iCloud Drive every week or so.</p><p class="muted">${last ? 'Last backup: ' + short(iso(new Date(last))) : 'No backup yet'}. ${finished().length} workouts stored.</p><div class="stack"><button class="btn" data-act="export">Save a backup</button><button class="btn line" data-act="import">Load a file</button></div>`);
+    openSheet(`<div class="top"><h2>Backup</h2>${CLOSE}</div><p>Your log lives only on this phone. Save a backup to iCloud Drive every week or so.</p><p class="muted">${last ? 'Last backup: ' + short(iso(new Date(last))) : 'No backup yet'}. ${finished().length} workouts stored.</p><div class="stack"><button class="btn" data-act="export">Save a backup</button><button class="btn line" data-act="import">Load a file</button></div>`);
   },
   export: exportData,
   import: () => $('#file').click(),
