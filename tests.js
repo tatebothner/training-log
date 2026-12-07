@@ -99,6 +99,19 @@
   db.sessions = realSessions;
   check('progress: real workouts put back', db.sessions === realSessions, true);
 
+  /* ---------- Edit list ---------- */
+  const order = l => l.map(x => x.ex + (x.part ? ':' + x.part : '')).join(' ');
+  const list = () => [{ ex: 'a', part: 'Warm-up' }, { ex: 'b', part: 'Main' }, { ex: 'c', part: 'Main' }, { ex: 'd', part: 'Main' }];
+  let l = list(); moveItem(l, 2, -1); check('edit: move up', order(l), 'a:Warm-up c:Main b:Main d:Main');
+  l = list(); moveItem(l, 2, 1); check('edit: move down', order(l), 'a:Warm-up b:Main d:Main c:Main');
+  l = list(); moveItem(l, 1, -1); check('edit: moving up out of a part joins the part above first', order(l), 'a:Warm-up b:Warm-up c:Main d:Main');
+  l = list(); moveItem(l, 1, -1); moveItem(l, 1, -1); check('edit: then moves within it', order(l), 'b:Warm-up a:Warm-up c:Main d:Main');
+  l = list(); check('edit: the first cannot move up', [moveItem(l, 0, -1), order(l)], [false, order(list())]);
+  l = list(); check('edit: the last cannot move down', moveItem(l, 3, 1), false);
+  const logged = { ex: 'back-squat', unit: 'reps', sets: [{ v: 5, w: 100, done: true }] }; l = [{ ex: 'x', unit: 'reps', sets: [] }, logged]; moveItem(l, 1, -1);
+  check('edit: logged sets move with their exercise', l[0] === logged && l[0].sets[0].done, true);
+  check('edit: no Swap once sets are logged', arrangeRow({ items: [logged] }, logged).includes('data-act="ex-swap"'), false);
+
   /* ---------- Backups (only files that are refused, so nothing is written) ---------- */
   const toastText = () => $('#toast').textContent;
   await importData('not json'); check('backup: refuses a file that is not JSON', toastText(), 'That file isn’t a training file.');

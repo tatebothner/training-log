@@ -314,7 +314,7 @@ async function startWorkout(p) {
 }
 
 /* ---------- Screens ---------- */
-let openItem = null, editing = null, quick = false, planEditing = false, search = '', category = '';
+let openItem = null, editing = null, quick = false, planEditing = false, arranging = false, search = '', category = '';
 const go = h => { if (location.hash === h) render(); else location.hash = h; };
 const gear = '<button class="link" data-act="backup">Backup</button>';
 const plate = (p, label) => {
@@ -395,7 +395,12 @@ const screens = {
   log(id) {
     const s = db.sessions[id]; if (!s || s.deleted) return missing('#today');
     const live = s.status === 'active', shown = s.items.filter(i => !quick || i.core || doneSets(i).length || i.part === 'Added');
-    let h = `<div class="k-${esc(s.kind)}"><div class="top"><div><a class="back" href="${live ? '#today' : '#session/' + esc(s.id)}" aria-label="Back">‹</a></div>${live && s.items.some(i => i.core) && s.items.some(i => !i.core) ? `<button class="chip" data-act="quick" aria-pressed="${quick}">Short on time</button>` : ''}</div><h1>${esc(s.title)}</h1>`;
+    let h = `<div class="k-${esc(s.kind)}"><div class="top"><div><a class="back" href="${live ? '#today' : '#session/' + esc(s.id)}" aria-label="Back">‹</a></div><div class="row">${live && !arranging && s.items.some(i => i.core) && s.items.some(i => !i.core) ? `<button class="chip" data-act="quick" aria-pressed="${quick}">Short on time</button>` : ''}${s.items.length && !arranging ? '<button class="chip" data-act="arrange">Edit list</button>' : ''}</div></div><h1>${esc(s.title)}</h1>`;
+    if (arranging) {
+      h += `<p class="muted">Move, swap or remove exercises. Your logged sets stay with them.</p>` + parts(s.items, l => l.map(i => arrangeRow(s, i)).join('')) + `<br><div class="row"><button class="chip" data-act="add">Add exercise</button></div></div>`;
+      bar(`<button class="btn" data-act="arrange">Done</button>`);
+      return h;
+    }
     if (quick) h += `<p class="muted">Showing the work that matters most. The rest is hidden, not deleted.</p>`;
     else if (s.tip && !s.items.some(i => doneSets(i).length)) h += `<p class="tip">${esc(s.tip)}</p>`;
     h += parts(shown, l => l.map(i => i.id === openItem ? openCard(s, i) : closedCard(i)).join(''));
@@ -469,6 +474,19 @@ function welcome() {
 }
 
 /* ---------- Workout cards ---------- */
+/* Move an exercise one place up or down. Moving past the edge of a part (say from Warm-up into Main) first makes it part of that one, so it stays where you put it. Returns false at the ends. */
+function moveItem(items, n, d) {
+  const m = n + d; if (m < 0 || m >= items.length) return false;
+  const x = items[n], y = items[m];
+  if ((x.part || '') !== (y.part || '')) { x.part = y.part; return true; }
+  items[n] = y; items[m] = x; return true;
+}
+/* Edit list: one row per exercise with big buttons. Swap only before any set is logged, as in the card. */
+function arrangeRow(s, i) {
+  const n = s.items.indexOf(i), d = doneSets(i).length, name = label(i), last = n === s.items.length - 1;
+  return `<div class="ex arrange"><div class="t"><b>${i.ss ? esc(i.ss) + '. ' : ''}${esc(name)}</b><span class="small muted">${i.skipped ? 'Skipped' : d ? `${d} of ${i.sets.length} ${i.sets.length === 1 ? 'set' : 'sets'} logged` : esc(setsText(i.sets, i))}</span></div>` +
+    `<div class="row"><button class="chip" data-act="ex-move" data-id="${esc(i.id)}" data-d="-1" aria-label="Move ${esc(name)} up" ${n === 0 ? 'disabled' : ''}>Up</button><button class="chip" data-act="ex-move" data-id="${esc(i.id)}" data-d="1" aria-label="Move ${esc(name)} down" ${last ? 'disabled' : ''}>Down</button>${d ? '' : `<button class="chip" data-act="ex-swap" data-id="${esc(i.id)}" aria-label="Swap ${esc(name)}">Swap</button>`}<button class="chip" data-act="ex-remove" data-id="${esc(i.id)}" aria-label="Remove ${esc(name)}">Remove</button></div></div>`;
+}
 function closedCard(i) {
   const d = doneSets(i).length, all = settled(i);
   return `<div class="ex ${all ? 'done' : ''}"><button class="head" data-act="open" data-id="${esc(i.id)}"><span class="plate ${all && !i.skipped ? 'on' : i.skipped ? 'rest' : ''}" style="--s:34px">${all && !i.skipped ? CHECK : ''}</span><span class="t"><b>${i.ss ? esc(i.ss) + '. ' : ''}${esc(label(i))}</b><span class="small muted">${i.skipped ? 'Skipped' : esc(setsText(d ? doneSets(i) : i.sets, i))}</span></span><span class="dots num">${d && !all ? d + ' of ' + i.sets.length : i.opt && !d ? 'Optional' : ''}</span></button></div>`;
@@ -644,6 +662,15 @@ const acts = {
   async minus() { const [s, i] = current(); i.sets.pop(); editing = null; render(); await saveSession(s); },
   async 'skip-ex'() { const [s, i] = current(); i.skipped = true; openItem = s.items.slice(s.items.indexOf(i) + 1).find(x => !settled(x) && (!quick || x.core))?.id || null; editing = null; render(); scrollToOpen(); await saveSession(s); },
   async 'unskip-ex'() { const [s, i] = current(); i.skipped = false; render(); await saveSession(s); },
+  arrange() { arranging = !arranging; quick = false; editing = null; render(); },
+  async 'ex-move'(b) { const s = current()[0], n = s.items.findIndex(x => x.id === b.dataset.id); if (moveItem(s.items, n, +b.dataset.d)) { render(); await saveSession(s); } },
+  'ex-swap'(b) { openItem = b.dataset.id; acts.swap(); },
+  async 'ex-remove'(b) {
+    const s = current()[0], n = s.items.findIndex(x => x.id === b.dataset.id), [x] = s.items.splice(n, 1);
+    if (openItem === x.id) openItem = null;
+    render(); await saveSession(s);
+    toast(`Removed ${label(x)}`, 'Undo', async () => { s.items.splice(n, 0, x); render(); await saveSession(s); });
+  },
   swap() {
     const [s, i] = current();
     if (doneSets(i).length) return toast('You’ve already logged sets here. Use Add exercise instead.');
@@ -758,7 +785,7 @@ const route = () => (location.hash.slice(1) || 'today').split('/').map(decodeURI
 let lastRoute = '', lock = null;
 function render() {
   const [name, id] = route(), fn = Object.hasOwn(screens, name) ? screens[name] : screens.today, moved = location.hash !== lastRoute;
-  if (moved) { lastRoute = location.hash; planEditing = false; }
+  if (moved) { lastRoute = location.hash; planEditing = false; arranging = false; }
   $('#bar').innerHTML = '';
   document.body.classList.toggle('logging', name === 'log');
   $('#view').innerHTML = fn(id);

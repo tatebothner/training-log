@@ -88,6 +88,8 @@ h1{font-size:34px;letter-spacing:-.01em}h2{font-size:22px}h3{font-size:19px;line
 .ex.done .head b{color:var(--muted)}
 .ex.open{background:var(--chalk);border:0;border-radius:14px;margin:8px -8px;padding:16px 16px 14px}
 .ex.open h2{font-size:26px}
+/* Edit list: a row per exercise with big buttons */
+.ex.arrange{padding:12px 0}.ex.arrange .t b{font-weight:600;display:block}.ex.arrange .row{margin-top:8px}.ex.arrange .chip{min-width:64px}.chip:disabled{opacity:.35}
 .target{font-size:20px;margin-top:6px;line-height:1.25}
 .facts{margin:10px 0 12px;display:grid;gap:5px}
 .set{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line)}
