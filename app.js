@@ -397,7 +397,7 @@ const screens = {
     const live = s.status === 'active', shown = s.items.filter(i => !quick || i.core || doneSets(i).length || i.part === 'Added');
     let h = `<div class="k-${esc(s.kind)}"><div class="top"><div><a class="back" href="${live ? '#today' : '#session/' + esc(s.id)}" aria-label="Back">‹</a></div><div class="row">${live && !arranging && s.items.some(i => i.core) && s.items.some(i => !i.core) ? `<button class="chip" data-act="quick" aria-pressed="${quick}">Short on time</button>` : ''}${s.items.length && !arranging ? '<button class="chip" data-act="arrange">Edit list</button>' : ''}</div></div><h1>${esc(s.title)}</h1>`;
     if (arranging) {
-      h += `<p class="muted">Move, swap or remove exercises. Your logged sets stay with them.</p>` + parts(s.items, l => l.map(i => arrangeRow(s, i)).join('')) + `<br><div class="row"><button class="chip" data-act="add">Add exercise</button></div></div>`;
+      h += `<p class="muted">Drag <span class="gripmark" aria-hidden="true">${GRIP}</span> to reorder. Your logged sets stay with each exercise.</p>` + arrangeList(s) + `<br><div class="row"><button class="chip" data-act="add">Add exercise</button></div></div>`;
       bar(`<button class="btn" data-act="arrange">Done</button>`);
       return h;
     }
@@ -481,11 +481,34 @@ function moveItem(items, n, d) {
   if ((x.part || '') !== (y.part || '')) { x.part = y.part; return true; }
   items[n] = y; items[m] = x; return true;
 }
-/* Edit list: one row per exercise with big buttons. Swap only before any set is logged, as in the card. */
+/* Edit list: one flat list of part headings and exercise rows, so a row can be dragged past a heading into another part.
+   Each row has a big grip on the right to drag, and Swap (only before any set is logged, as in the card) and Remove. */
+const GRIP = '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+function arrangeList(s) {
+  let h = '', cur = null;
+  s.items.forEach((i, n) => {
+    if ((i.part || '') !== cur) { cur = i.part || ''; h += `<p class="part" data-part="${esc(cur)}"${cur ? '' : ' hidden'}>${esc(cur)}</p>`; }
+    h += arrangeRow(s, i);
+  });
+  return `<div class="dragl">${h}</div>`;
+}
 function arrangeRow(s, i) {
-  const n = s.items.indexOf(i), d = doneSets(i).length, name = label(i), last = n === s.items.length - 1;
-  return `<div class="ex arrange"><div class="t"><b>${i.ss ? esc(i.ss) + '. ' : ''}${esc(name)}</b><span class="small muted">${i.skipped ? 'Skipped' : d ? `${d} of ${i.sets.length} ${i.sets.length === 1 ? 'set' : 'sets'} logged` : esc(setsText(i.sets, i))}</span></div>` +
-    `<div class="row"><button class="chip" data-act="ex-move" data-id="${esc(i.id)}" data-d="-1" aria-label="Move ${esc(name)} up" ${n === 0 ? 'disabled' : ''}>Up</button><button class="chip" data-act="ex-move" data-id="${esc(i.id)}" data-d="1" aria-label="Move ${esc(name)} down" ${last ? 'disabled' : ''}>Down</button>${d ? '' : `<button class="chip" data-act="ex-swap" data-id="${esc(i.id)}" aria-label="Swap ${esc(name)}">Swap</button>`}<button class="chip" data-act="ex-remove" data-id="${esc(i.id)}" aria-label="Remove ${esc(name)}">Remove</button></div></div>`;
+  const n = s.items.indexOf(i), d = doneSets(i).length, name = label(i);
+  return `<div class="ex arrange" data-n="${n}"><div class="t"><b>${i.ss ? esc(i.ss) + '. ' : ''}${esc(name)}</b><span class="small muted">${i.skipped ? 'Skipped' : d ? `${d} of ${i.sets.length} ${i.sets.length === 1 ? 'set' : 'sets'} logged` : esc(setsText(i.sets, i))}</span>` +
+    `<div class="row">${d ? '' : `<button class="chip" data-act="ex-swap" data-n="${n}" aria-label="Swap ${esc(name)}">Swap</button>`}<button class="chip" data-act="ex-remove" data-n="${n}" aria-label="Remove ${esc(name)}">Remove</button></div></div>` +
+    `<button class="grip" data-n="${n}" aria-label="Reorder ${esc(name)}. Drag, or use the up and down arrow keys.">${GRIP}</button></div>`;
+}
+/* The new order after a drag: seq lists the part headings ({ part }) and exercises ({ n }, index into items) as they now stand on screen.
+   Each exercise takes the part of the heading above it. Returns the items unchanged if seq doesn't account for every one. */
+function placeItems(items, seq) {
+  let part = ''; const out = [];
+  for (const t of seq) {
+    if ('part' in t) { part = t.part; continue; }
+    const i = items[t.n]; if (!i || out.includes(i)) continue;
+    if ((i.part || '') !== part) i.part = part;
+    out.push(i);
+  }
+  return out.length === items.length ? out : items;
 }
 function closedCard(i) {
   const d = doneSets(i).length, all = settled(i);
@@ -663,10 +686,9 @@ const acts = {
   async 'skip-ex'() { const [s, i] = current(); i.skipped = true; openItem = s.items.slice(s.items.indexOf(i) + 1).find(x => !settled(x) && (!quick || x.core))?.id || null; editing = null; render(); scrollToOpen(); await saveSession(s); },
   async 'unskip-ex'() { const [s, i] = current(); i.skipped = false; render(); await saveSession(s); },
   arrange() { arranging = !arranging; quick = false; editing = null; render(); },
-  async 'ex-move'(b) { const s = current()[0], n = s.items.findIndex(x => x.id === b.dataset.id); if (moveItem(s.items, n, +b.dataset.d)) { render(); await saveSession(s); } },
-  'ex-swap'(b) { openItem = b.dataset.id; acts.swap(); },
+  'ex-swap'(b) { const s = current()[0], i = s.items[+b.dataset.n]; if (!i.id) i.id = uid('i'); openItem = i.id; acts.swap(); },
   async 'ex-remove'(b) {
-    const s = current()[0], n = s.items.findIndex(x => x.id === b.dataset.id), [x] = s.items.splice(n, 1);
+    const s = current()[0], n = +b.dataset.n, [x] = s.items.splice(n, 1);
     if (openItem === x.id) openItem = null;
     render(); await saveSession(s);
     toast(`Removed ${label(x)}`, 'Undo', async () => { s.items.splice(n, 0, x); render(); await saveSession(s); });
@@ -731,6 +753,53 @@ const acts = {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   Promise.resolve(acts[b.dataset.act]?.(b)).catch(err => console.error(err));
+});
+/* Drag to reorder in the edit list. The row follows the finger and swaps places in the list as it passes the middle of its
+   neighbors, headings included, so dropping below a heading moves it into that part. Near the top or bottom the page scrolls. */
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  const g = e.target.closest?.('.grip'); if (!g || e.button > 0 || drag) return;
+  e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch {}
+  const row = g.closest('.ex'), r = row.getBoundingClientRect();
+  drag = { row, list: row.parentNode, id: e.pointerId, y: e.clientY, grab: e.clientY - r.top };
+  row.classList.add('lift'); dragLoop();
+});
+document.addEventListener('pointermove', e => { if (drag && e.pointerId === drag.id) { e.preventDefault(); drag.y = e.clientY; } }, { passive: false });
+function dragStep() {
+  const { row, list } = drag, mid = el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+  row.style.transform = '';
+  const h = row.offsetHeight, c = drag.y - drag.grab + h / 2;
+  let x;
+  while ((x = row.nextElementSibling) && c > mid(x)) list.insertBefore(x, row);
+  while ((x = row.previousElementSibling) && x !== list.firstElementChild && c < mid(x)) list.insertBefore(row, x);
+  row.style.transform = `translateY(${drag.y - drag.grab - row.getBoundingClientRect().top}px)`;
+}
+function dragLoop() {
+  if (!drag) return;
+  const edge = 90, bottom = innerHeight - ($('#bar')?.offsetHeight || 0);
+  if (drag.y < edge) scrollBy(0, -Math.ceil((edge - drag.y) / 6));
+  else if (drag.y > bottom - edge) scrollBy(0, Math.ceil((drag.y - bottom + edge) / 6));
+  dragStep(); requestAnimationFrame(dragLoop);
+}
+async function dragEnd(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const { list } = drag; drag = null;
+  const s = current()[0], seq = [...list.children].map(el => el.matches('.part') ? { part: el.dataset.part } : { n: +el.dataset.n });
+  const before = s.items.map(i => i.part || ''), was = s.items.slice(), now = placeItems(s.items, seq);
+  const changed = now.some((i, k) => i !== was[k] || (i.part || '') !== before[was.indexOf(i)]);
+  s.items = now; render();
+  if (changed) await saveSession(s);
+}
+document.addEventListener('pointerup', dragEnd);
+document.addEventListener('pointercancel', dragEnd);
+/* Without a finger: arrow keys on a grip move that exercise one place. */
+document.addEventListener('keydown', async e => {
+  const g = e.target.closest?.('.grip'); if (!g || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  e.preventDefault();
+  const s = current()[0], n = +g.dataset.n, d = e.key === 'ArrowUp' ? -1 : 1, i = s.items[n];
+  if (!moveItem(s.items, n, d)) return;
+  render(); $(`.grip[data-n="${s.items.indexOf(i)}"]`)?.focus();
+  await saveSession(s);
 });
 document.addEventListener('input', e => {
   const t = e.target;

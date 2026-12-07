@@ -110,6 +110,15 @@
   l = list(); check('edit: the last cannot move down', moveItem(l, 3, 1), false);
   const logged = { ex: 'back-squat', unit: 'reps', sets: [{ v: 5, w: 100, done: true }] }; l = [{ ex: 'x', unit: 'reps', sets: [] }, logged]; moveItem(l, 1, -1);
   check('edit: logged sets move with their exercise', l[0] === logged && l[0].sets[0].done, true);
+  // Dragging: the screen order of headings ({ part }) and rows ({ n }) becomes the new list.
+  const P = part => ({ part }), N = n => ({ n });
+  check('drag: drop lower in the same part', order(placeItems(list(), [P('Warm-up'), N(0), P('Main'), N(2), N(3), N(1)])), 'a:Warm-up c:Main d:Main b:Main');
+  check('drag: drop below a heading joins that part', order(placeItems(list(), [P('Warm-up'), N(0), N(3), P('Main'), N(1), N(2)])), 'a:Warm-up d:Warm-up b:Main c:Main');
+  check('drag: drop at the top', order(placeItems(list(), [P('Warm-up'), N(2), N(0), P('Main'), N(1), N(3)])), 'c:Warm-up a:Warm-up b:Main d:Main');
+  check('drag: nothing lost if the screen is out of step', order(placeItems(list(), [P('Main'), N(1), N(2)])), order(list()));
+  l = [logged, { ex: 'x', unit: 'reps', sets: [] }]; l = placeItems(l, [P(''), N(1), N(0)]);
+  check('drag: logged sets move with their exercise', l[1] === logged && l[1].sets[0].done, true);
+  check('drag: every row has a grip, and there are no Up or Down buttons', [(arrangeList({ items: list().map(i => ({ ...i, unit: 'reps', sets: [] })) }).match(/class="grip"/g) || []).length, /data-act="ex-move"/.test(arrangeList({ items: list().map(i => ({ ...i, unit: 'reps', sets: [] })) }))], [4, false]);
   check('edit: no Swap once sets are logged', arrangeRow({ items: [logged] }, logged).includes('data-act="ex-swap"'), false);
 
   /* ---------- Backups (only files that are refused, so nothing is written) ---------- */

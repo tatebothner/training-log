@@ -89,7 +89,12 @@ h1{font-size:34px;letter-spacing:-.01em}h2{font-size:22px}h3{font-size:19px;line
 .ex.open{background:var(--chalk);border:0;border-radius:14px;margin:8px -8px;padding:16px 16px 14px}
 .ex.open h2{font-size:26px}
 /* Edit list: a row per exercise with big buttons */
-.ex.arrange{padding:12px 0}.ex.arrange .t b{font-weight:600;display:block}.ex.arrange .row{margin-top:8px}.ex.arrange .chip{min-width:64px}.chip:disabled{opacity:.35}
+.ex.arrange{padding:12px 0;display:flex;align-items:center;gap:8px;background:var(--floor);position:relative}.ex.arrange .t{flex:1;min-width:0}.ex.arrange .t b{font-weight:600;display:block}.ex.arrange .row{margin-top:8px}.ex.arrange .chip{min-width:64px}.chip:disabled{opacity:.35}
+/* Drag to reorder: a big grip on the right, easy for the thumb. touch-action:none so the page doesn't scroll under the finger. */
+.grip{flex:none;width:56px;align-self:stretch;min-height:64px;display:grid;place-items:center;border-radius:8px;background:var(--sunk);color:var(--muted);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.gripmark svg{width:18px;height:18px;vertical-align:-3px}
+.ex.lift{z-index:5;border-radius:10px;border-bottom-color:transparent;box-shadow:0 10px 28px rgba(0,0,0,.28);padding-left:10px;padding-right:10px;margin:0 -10px;background:var(--chalk)}.ex.lift .grip{cursor:grabbing;color:var(--ink)}
+.dragl .part[hidden]{display:block;height:0;margin:0;overflow:hidden}
 .target{font-size:20px;margin-top:6px;line-height:1.25}
 .facts{margin:10px 0 12px;display:grid;gap:5px}
 .set{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line)}
