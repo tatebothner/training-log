@@ -1,0 +1,66 @@
+/* Checks for the app's calculations. Open tests.html with the app served (python3 -m http.server).
+   Read-only: these checks never call db.put, so opening the page on the phone leaves the log alone.
+   Add a check here with every feature or fix. */
+(async () => {
+  const results = [];
+  const check = (name, got, want) => results.push({ name, ok: JSON.stringify(got) === JSON.stringify(want), got, want });
+
+  // Wait for app.js to open storage and load the exercise library.
+  for (let n = 0; !Object.keys(library).length && n < 100; n++) await new Promise(r => setTimeout(r, 50));
+  check('exercise library loads', Object.keys(library).length > 200, true);
+  // Use defaults, not this device's saved choices. In memory only: nothing is saved.
+  db.meta = {};
+
+  const item = (ex, w, extra = {}) => ({ ex, unit: exercise(ex).unit, side: exercise(ex).side, sets: [{ v: 5, w, done: false }, { v: 5, w, done: false }], ...extra });
+  const steps = i => warmups(i).map(x => (x.done ? '✓' : '') + (x.bar ? 'bar' : show(x.w, i.lb)) + '×' + x.v).join(' ');
+
+  /* ---------- Warm-ups ---------- */
+  check('warm-up: squat 100 kg', steps(item('back-squat', 100)), 'bar×10 40×5 60×3 80×2');
+  check('warm-up: deadlift starts from the floor', steps(item('deadlift', 140)), '55×5 85×3 112.5×2');
+  check('warm-up: trap bar deadlift', steps(item('trap-bar-deadlift', 140)), '55×5 85×3 112.5×2');
+  check('warm-up: bench 60 kg', steps(item('bench-press', 60)), 'bar×10 25×5 35×3 47.5×2');
+  check('warm-up: light bench drops close steps', steps(item('bench-press', 40)), 'bar×10 25×3 32.5×2');
+  check('warm-up: none when working with the empty bar', steps(item('bench-press', 20)), '');
+  check('warm-up: squat 225 lb', steps(item('back-squat', toKg(225, true), { lb: true })), 'bar×10 90×5 135×3 180×2');
+  check('warm-up: none without a working weight', steps(item('back-squat', null)), '');
+  check('warm-up: none for arms', steps(item('curl-7s', 30)), '');
+  check('warm-up: none for one-leg lifts', steps(item('reverse-lunge', 60)), '');
+  check('warm-up: none for dumbbells', steps(item('db-bench-press', 30)), '');
+  check('warm-up: plan can turn it off', steps(item('back-squat', 100, { warmup: false })), '');
+  check('warm-up: plan can turn it on', steps(item('db-bench-press', 30, { warmup: true })).length > 0, true);
+  check('warm-up: logged steps stay, the rest follow the weight', steps(item('back-squat', 120, { warm: [{ w: 20, v: 10, bar: true }, { w: 40, v: 5 }] })), '✓bar×10 ✓40×5 72.5×3 95×2');
+  check('warm-up: bar shows once after switching kg to lb', steps(item('back-squat', 100, { lb: true, warm: [{ w: 20, v: 10, bar: true }] })).split(' ').filter(s => s.includes('bar')).length, 1);
+  check('warm-ups never count as work sets', doneSets(item('back-squat', 100, { warm: [{ w: 20, v: 10, bar: true }] })).length, 0);
+
+  /* ---------- Rest timer ---------- */
+  check('rest: squat 3:00', restFor(item('back-squat', 100)), 180);
+  check('rest: bench 2:00', restFor(item('bench-press', 60)), 120);
+  check('rest: face pull 0:45', restFor(item('face-pull', 20)), 45);
+  check('rest: plan note wins', restFor(item('face-pull', 20, { note: 'Rest 75 s' })), 75);
+  check('rest: none in prep', restFor(item('back-squat', 100, { part: 'Prep' })), 0);
+  check('rest: unknown exercise gets 1:00', restFor(item('not-an-exercise', 10)), 60);
+  const ss = { items: [{ ss: 'A1', sets: [{ done: true }] }, { ss: 'A2', sets: [{ done: false }] }] };
+  check('rest: none between superset pairs', midSuperset(ss, ss.items[0]), true);
+  check('rest: after the last of a superset', midSuperset(ss, ss.items[1]), false);
+
+  /* ---------- Weights and text ---------- */
+  check('kg to lb and back', show(toKg(135, true), true), 135);
+  check('snap to loadable lb', show(snap(toKg(133, true), true), true), 135);
+  check('snap to loadable kg', snap(61.2, false), 60);
+  check('sets text', setsText([{ v: 5, w: 100 }, { v: 5, w: 100 }, { v: 3, w: 105 }], { unit: 'reps' }), '2×5 at 100 kg, 3 at 105 kg');
+  check('clock', clock(150), '2:30');
+  check('American spelling in the set editor', editor({ unit: 'm', sets: [] }, { v: 20 }, 0).includes('Meters'), true);
+  check('escape typed text', esc('<b>"x"</b>'), '&lt;b&gt;&quot;x&quot;&lt;/b&gt;');
+
+  /* ---------- Backups (only files that are refused, so nothing is written) ---------- */
+  const toastText = () => $('#toast').textContent;
+  await importData('not json'); check('backup: refuses a file that is not JSON', toastText(), 'That file isn’t a training file.');
+  await importData(JSON.stringify({ app: 'training-log', format: 1, plan: [], exercises: [], sessions: [{ id: 's-x', date: '2026-01-01', items: [{ ex: 'back-squat', sets: [], warm: [{ w: '<img>', v: 5 }] }] }] }));
+  check('backup: refuses damaged warm-ups', toastText(), 'That file is damaged, so nothing was changed.');
+
+  const bad = results.filter(r => !r.ok);
+  $('#result').textContent = bad.length ? `${bad.length} of ${results.length} checks failed` : `All ${results.length} checks passed`;
+  $('#result').className = bad.length ? 'fail' : 'pass';
+  $('#list').innerHTML = [...bad, ...results.filter(r => r.ok)].map(r => `<li class="${r.ok ? 'pass' : 'fail'}">${r.ok ? '✓' : '✗'} ${esc(r.name)}${r.ok ? '' : ` <code>got ${esc(JSON.stringify(r.got))}, want ${esc(JSON.stringify(r.want))}</code>`}</li>`).join('');
+  document.title = $('#result').textContent;
+})();

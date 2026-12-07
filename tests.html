@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Training Log checks</title>
+<style>
+body{font:17px/1.4 system-ui,sans-serif;max-width:640px;margin:24px auto;padding:0 16px}
+#result{font-size:24px;font-weight:700}.pass{color:#1E7F4F}.fail{color:#C92A35}
+li{margin:4px 0}code{font-size:15px}
+/* The app draws its own screen into these; the checks only need them to exist. */
+#view,#bar,#tabs,#toast{display:none}
+</style>
+</head>
+<body>
+<h1>Training Log checks</h1>
+<p>Checks the app's calculations. Read-only: nothing on this device is changed.</p>
+<p id="result">Running…</p>
+<ul id="list"></ul>
+<main id="view"></main><div id="bar"></div><nav id="tabs"></nav><dialog id="sheet"></dialog><div id="toast"></div><input type="file" id="file" hidden>
+<script src="app.js"></script>
+<script src="tests.js"></script>
+</body>
+</html>

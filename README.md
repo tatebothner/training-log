@@ -20,7 +20,7 @@ Workouts are stored in the browser's IndexedDB on the phone and are never upload
 
 Edit the files, raise `VERSION` in `sw.js`, and push. The app offers the update the next time it opens online.
 
-Run it locally with `python3 -m http.server` and open `http://localhost:8000`.
+Run it locally with `python3 -m http.server` and open `http://localhost:8000`. Open `http://localhost:8000/tests.html` to run the checks; every one should pass.
 
 ## Data model
 
