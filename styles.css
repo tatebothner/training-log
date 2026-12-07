@@ -121,7 +121,7 @@ textarea.field{resize:vertical;min-height:80px}
 .resting.over #restmsg{color:var(--ink);font-weight:600}
 .resting.over{background:var(--plate);color:var(--on);border-radius:10px;padding:6px 10px}.resting.over i{display:none}.resting.over #restmsg{color:inherit}.resting.over .left{min-width:56px}
 .resting.over .chip{background:color-mix(in srgb,var(--on) 18%,var(--plate));color:inherit}
-.restpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.restpick .chip{min-height:56px;font-size:19px}
+.restpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.restpick .chip{min-height:56px;font-size:19px}.restpick.two{grid-template-columns:1fr 1fr;margin-top:0}#xmsg{color:var(--red);font-weight:500;margin-top:-6px}#xmsg:empty{display:none}
 .hist{padding:10px 0;border-bottom:1px solid var(--line)}.hist b{font-weight:600}
 .planedit{padding:14px 0;border-bottom:1px solid var(--line)}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.trio label{font-size:15px;color:var(--muted)}.trio input{text-align:center}

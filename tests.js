@@ -64,6 +64,10 @@
   check('American spelling in the set editor', editor({ unit: 'm', sets: [] }, { v: 20 }, 0).includes('Meters'), true);
   check('escape typed text', esc('<b>"x"</b>'), '&lt;b&gt;&quot;x&quot;&lt;/b&gt;');
 
+  /* ---------- Your own exercises ---------- */
+  check('own exercises: every unit on offer works in the set editor', UNITS.every(([u, t]) => editor({ unit: u, sets: [] }, { v: 1 }, 0).includes(u === 'reps' ? 'Reps' : t)), true);
+  check('own exercises: sides match the library', SIDES.map(x => x[0]).filter(Boolean).every(sd => Object.values(library).some(e => e.side === sd)), true);
+
   /* ---------- Backups (only files that are refused, so nothing is written) ---------- */
   const toastText = () => $('#toast').textContent;
   await importData('not json'); check('backup: refuses a file that is not JSON', toastText(), 'That file isn’t a training file.');

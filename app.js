@@ -352,12 +352,14 @@ const screens = {
 
   exercises() {
     const cats = [...new Set(allExercises().map(e => e.cat))];
+    bar(`<button class="btn" data-act="ex-new">Add an exercise</button>`);
     return `<h1>Exercises</h1><br><input class="field" type="search" id="q" placeholder="Search, e.g. BSS or hammy" aria-label="Search exercises" value="${esc(search)}" autocomplete="off"><div style="height:8px"></div><select class="field" id="cat" aria-label="Category"><option value="">All categories</option>${cats.map(c => `<option ${c === category ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select><ul class="list" id="found">${found()}</ul>`;
   },
 
   exercise(id) {
-    const e = exercise(id), h = historyOf(id);
-    return `<a class="back" href="#exercises" aria-label="Back to exercises">‹</a><h1>${esc(e.name)}</h1><p class="muted">${esc(e.cat)}${e.gear && e.gear !== 'none' ? ', ' + esc(e.gear) : ''}</p>${e.cue ? `<p class="tip">${esc(e.cue)}</p>` : ''}${e.aka.length ? `<p class="small muted">Also written as: ${esc(e.aka.join(', '))}</p>` : ''}<h2 class="part">History</h2>` +
+    const e = exercise(id), h = historyOf(id), mine = db.exercises[id];
+    if (mine) bar(`<button class="btn line" data-act="ex-edit" data-id="${esc(id)}">Edit ${esc(e.name)}</button>`);
+    return `<a class="back" href="#exercises" aria-label="Back to exercises">‹</a><h1>${esc(e.name)}</h1><p class="muted">${esc(e.cat)}${e.gear && e.gear !== 'none' ? ', ' + esc(e.gear) : ''}${mine ? ', ' + esc(UNITS.find(u => u[0] === e.unit)?.[1].toLowerCase() || e.unit) + (e.side ? ' per ' + esc(e.side) : '') : ''}</p>${e.cue ? `<p class="tip">${esc(e.cue)}</p>` : ''}${e.aka.length ? `<p class="small muted">Also written as: ${esc(e.aka.join(', '))}</p>` : ''}<h2 class="part">History</h2>` +
       (h.length ? h.map(x => `<div class="hist"><b><a href="#session/${esc(x.s.id)}">${short(x.s.date)}</a></b><br>${esc(x.text)}</div>`).join('') : '<p>Not logged yet.</p>');
   }
 };
@@ -371,9 +373,16 @@ function parts(items, draw) {
   for (const i of items) { if ((i.part || '') !== cur) { flush(); cur = i.part || ''; } buf.push(i); }
   flush(); return h;
 }
+/* Your own exercises: name, category, what you count and whether it's per side. Logged workouts keep their own copy of the unit, so editing never changes history. */
+const UNITS = [['reps', 'Reps'], ['s', 'Seconds'], ['min', 'Minutes'], ['m', 'Meters']], SIDES = [['', 'Both sides'], ['leg', 'Per leg'], ['arm', 'Per arm'], ['side', 'Per side']];
+function exForm(e) {
+  const cats = [...new Set(['My exercises', ...allExercises().map(x => x.cat)])];
+  const pick = (k, list, now) => `<div class="restpick two" role="group" aria-label="${k === 'unit' ? 'What you count' : 'Sides'}">${list.map(([v, t]) => `<button class="chip" data-act="ex-pick" data-k="${k}" data-v="${esc(v)}" aria-pressed="${v === now}">${t}</button>`).join('')}</div>`;
+  openSheet(`<div class="top"><h2>${e.id ? 'Edit exercise' : 'Add an exercise'}</h2>${CLOSE}</div><div class="stack"><label class="small muted" for="xn">Name</label><input class="field" id="xn" maxlength="80" autocomplete="off" value="${esc(e.name)}" aria-describedby="xmsg"><p class="small" id="xmsg" role="status"></p><label class="small muted" for="xc">Category</label><select class="field" id="xc">${cats.map(c => `<option ${c === e.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select><span class="small muted">What you count</span>${pick('unit', UNITS, e.unit)}<span class="small muted">Sides</span>${pick('side', SIDES, e.side)}<button class="btn" data-act="ex-save" data-id="${esc(e.id || '')}">Save</button></div>`);
+}
 const found = () => {
   const l = allExercises().filter(e => (!category || e.cat === category) && (!search.trim() || matches(e, search.trim())));
-  return l.map(e => `<li><a href="#exercise/${esc(e.id)}"><span><b>${esc(e.name)}</b><span class="small muted">${esc(e.cat)}</span></span></a></li>`).join('') || '<li><br>No match. You can create a new exercise while logging a workout.</li>';
+  return l.map(e => `<li><a href="#exercise/${esc(e.id)}"><span><b>${esc(e.name)}</b><span class="small muted">${esc(e.cat)}</span></span></a></li>`).join('') || '<li><br>No match. Tap Add an exercise to make your own.</li>';
 };
 function welcome() {
   bar('<button class="btn" data-act="import">Load my training file</button>');
@@ -595,6 +604,17 @@ const acts = {
     const name = $('#pq').value.trim(), cb = pick.cb; if (!name) return;
     const e = { id: uid('x'), name, cat: 'My exercises', group: pick.group || '', gear: '', unit: 'reps', side: '', aka: [], cue: '' };
     await db.put('exercises', touch(e)); closeSheet(); await cb(e.id);
+  },
+  'ex-new'() { exForm({ name: search.trim(), cat: category || 'My exercises', unit: 'reps', side: '' }); },
+  'ex-edit'(b) { exForm(db.exercises[b.dataset.id]); },
+  'ex-pick'(b) { b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); },
+  async 'ex-save'(b) {
+    const name = $('#xn').value.trim().slice(0, 80), val = k => $(`#sheet [data-k="${k}"][aria-pressed="true"]`)?.dataset.v ?? '';
+    const same = allExercises().find(x => x.name.toLowerCase() === name.toLowerCase() && x.id !== b.dataset.id);
+    if (!name || same) { $('#xmsg').textContent = same ? `${same.name} is already in the list. Pick another name.` : 'Give it a name.'; return $('#xn').focus(); }
+    const e = b.dataset.id ? db.exercises[b.dataset.id] : { id: uid('x'), group: '', gear: '', aka: [], cue: '' };
+    Object.assign(e, { name, cat: $('#xc').value || 'My exercises', unit: val('unit') || 'reps', side: val('side') });
+    await db.put('exercises', touch(e)); closeSheet(); search = ''; go('#exercise/' + e.id); toast(b.dataset.id ? 'Saved' : 'Added ' + name);
   },
   toastact() { const f = toastFn; hideToast(); f?.(); }
 };
