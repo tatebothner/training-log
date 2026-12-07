@@ -167,6 +167,27 @@ const sound = {
   }
 };
 
+/* ---------- Warm-up ---------- */
+/* Ramp up to the first working set on barbell lifts: the empty bar, then about 40, 60 and 80 percent.
+   Deadlifts start from the floor with plates on, so they skip the empty bar. warmup: true or false on a plan item overrides this. */
+const BAR = { 'trap-bar-deadlift': [25, 55] }, FROM_FLOOR = ['deadlift', 'trap-bar-deadlift'];
+const RAMP = [[0, 10], [0.4, 5], [0.6, 3], [0.8, 2]];
+const barbell = i => ['barbell', 'trap bar'].includes(exercise(i.ex).gear);
+const wantsWarmup = i => i.warmup != null ? !!i.warmup : barbell(i) && exercise(i.ex).cat !== 'Arms' && !i.side && i.unit === 'reps' && !i.two;
+function ramp(i) {
+  const top = i.sets[0]?.w; if (top == null || !wantsWarmup(i)) return [];
+  const [kg, lb] = BAR[i.ex] || [20, 45], bar = barbell(i) ? (i.lb ? toKg(lb, true) : kg) : 0, gap = i.lb ? 10 : 5, out = [];
+  for (const [pct, v] of RAMP) {
+    if (!pct && (!bar || FROM_FLOOR.includes(i.ex))) continue;
+    const w = pct ? snap(top * pct, i.lb) : bar, prev = out.at(-1);
+    if (w < bar || show(w, i.lb) >= show(top, i.lb) || (prev && show(w, i.lb) - show(prev.w, i.lb) < gap)) continue;
+    out.push(pct ? { w, v } : { w, v, bar: true });
+  }
+  return out;
+}
+/* Logged warm-ups live in i.warm. Steps still to do come from today's working weight, so they follow any change to it. */
+const warmups = i => { const done = (i.warm || []).map(x => ({ ...x, done: true })), top = done.at(-1)?.w ?? -1; return [...done, ...ramp(i).filter(x => x.w > top)]; };
+
 /* ---------- Plan ---------- */
 const planDays = () => Object.values(db.plan).filter(p => !p.deleted).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 const planSession = p => sessions().find(s => s.planId === p.id && s.status === 'done');
@@ -360,6 +381,7 @@ function openCard(s, i) {
   h += `<div class="facts">${i.note ? `<p>${esc(i.note)}</p>` : ''}${e.cue ? `<p class="muted">${esc(e.cue)}</p>` : ''}${last ? `<p><b>${last.similar ? 'Closest match, ' + esc(last.similar) + ', ' : 'Last time, '}${short(last.date)}:</b> ${esc(last.text)}</p>` : ''}${hint ? `<p>${hint}</p>` : ''}</div>`;
   if (i.skipped) return h + `<button class="btn line" data-act="unskip-ex">Bring it back</button></div>`;
   if (i.sets.some(x => x.w != null) || (editing != null && weighted(i))) h += `<div class="units" role="group" aria-label="Weight unit"><button data-act="unit" data-u="kg" aria-pressed="${!i.lb}">kg</button><button data-act="unit" data-u="lb" aria-pressed="${!!i.lb}">lb</button></div>`;
+  h += warmRows(i);
   i.sets.forEach((x, n) => {
     h += `<div class="set ${x.done ? 'ok' : ''}"><span class="n num">${n + 1}</span><button class="val num" data-act="edit" data-n="${n}" aria-expanded="${editing === n}" aria-label="Change set ${n + 1}">${x.w != null ? `${i.two ? '2×' : ''}${show(x.w, i.lb)} <small>${i.lb ? 'lb' : 'kg'}</small> × ` : ''}${x.v == null ? '<small>tap to enter</small>' : i.unit === 'reps' ? x.v + (x.w == null ? ' <small>reps</small>' : '') : esc(amount(x.v, i.unit))}${i.side && x.v != null ? ` <small>per ${esc(i.side)}</small>` : ''}</button><button class="plate ${x.done ? 'on' : ''}" data-act="tick" data-n="${n}" aria-pressed="${!!x.done}" aria-label="Log set ${n + 1}">${x.done ? CHECK : ''}</button></div>`;
     if (editing === n) h += editor(i, x, n);
@@ -370,6 +392,18 @@ function openCard(s, i) {
   h += `<input class="field" id="memo" placeholder="Add a note" aria-label="Note for this exercise" value="${esc(i.memo)}" autocomplete="off">`;
   h += `<div class="row"><button class="chip" data-act="swap">Swap</button><button class="chip" data-act="rest">${restFor(i) ? 'Rest ' + clock(restFor(i)) : 'No timer'}</button><button class="chip" data-act="plus">Add set</button>${i.sets.length > 1 && !i.sets[i.sets.length - 1].done ? '<button class="chip" data-act="minus">Remove set</button>' : ''}${d ? '' : '<button class="chip" data-act="skip-ex">Skip</button>'}</div></div></div>`;
   return h;
+}
+/* Warm-ups sit above the work sets until the first work set is logged, then shrink to one line, so a mis-tap can still be undone. They never count as work sets. */
+function warmRows(i) {
+  const l = warmups(i), done = l.filter(x => x.done), unit = i.lb ? 'lb' : 'kg';
+  if (doneSets(i).length) {
+    if (!done.length) return '';
+    const plates = done.filter(x => !x.bar).map(x => show(x.w, i.lb));
+    return `<p class="warmed small muted">Warm-up: ${esc([...(done.some(x => x.bar) ? ['bar'] : []), ...plates].join(', '))}${plates.length ? ' ' + unit : ''}</p>`;
+  }
+  if (!l.length) return '';
+  const load = x => x.bar ? 'Bar' : `${i.two ? '2×' : ''}${esc(show(x.w, i.lb))} <small>${unit}</small>`;
+  return `<p class="part warmhead">Warm-up</p>` + l.map((x, n) => `<div class="set warm ${x.done ? 'ok' : ''}"><span class="n"></span><span class="val num">${load(x)} × ${esc(x.v)}</span><button class="plate ${x.done ? 'on' : ''}" data-act="warm" data-n="${n}" aria-pressed="${!!x.done}" aria-label="Log warm-up ${n + 1}">${x.done ? CHECK : ''}</button></div>`).join('') + `<p class="part warmhead">Work sets</p>`;
 }
 const weighted = i => !['min', 'time', 'cm'].includes(i.unit);
 function editor(i, x, n) {
@@ -417,7 +451,7 @@ async function importData(text) {
   if (d?.app !== 'training-log' || d.format !== 1) return toast('That file isn’t a training file.');
   const okId = x => x && typeof x.id === 'string' && /^[\w-]{1,80}$/.test(x.id);
   const okDate = x => typeof x.date === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.date) && !isNaN(day(x.date));
-  const okItems = (x, raw) => Array.isArray(x.items) && x.items.every(i => i && typeof i.ex === 'string' && ((raw && typeof i.raw === 'string') || (Array.isArray(i.sets) && i.sets.every(s => s && [s.v, s.w].every(n => n == null || typeof n === 'number')))));
+  const okItems = (x, raw) => Array.isArray(x.items) && x.items.every(i => i && typeof i.ex === 'string' && ((raw && typeof i.raw === 'string') || (Array.isArray(i.sets) && i.sets.every(s => s && [s.v, s.w].every(n => n == null || typeof n === 'number')))) && (i.warm == null || (Array.isArray(i.warm) && i.warm.every(x => x && typeof x.w === 'number' && typeof x.v === 'number'))));
   const plan = d.plan ?? [], ses = d.sessions ?? [], exs = d.exercises ?? [];
   const good = [plan, ses, exs].every(Array.isArray) && plan.every(x => okId(x) && okDate(x) && okItems(x)) && ses.every(x => okId(x) && okDate(x) && okItems(x, true)) && exs.every(x => okId(x) && typeof x.name === 'string' && Array.isArray(x.aka));
   if (!good) return toast('That file is damaged, so nothing was changed.');
@@ -470,6 +504,17 @@ const acts = {
     render(); await saveSession(s);
   },
   async all() { const [s, i] = current(), at = new Date().toISOString(); i.sets.forEach(x => { if (!x.done) { x.done = true; x.at = at; } }); s.lastSetAt = at; stopRest(s); editing = null; render(); await saveSession(s); },
+  /* Ticking a warm-up logs it and any skipped before it. Unticking one takes it and the ones after it back off. No rest timer: just load the bar. */
+  async warm(b) {
+    const [s, i] = current(), k = +b.dataset.n, had = i.warm?.length || 0;
+    if (k < had) { i.warm = i.warm.slice(0, k); if (!i.warm.length) delete i.warm; }
+    else {
+      const at = new Date().toISOString();
+      i.warm = [...(i.warm || []), ...warmups(i).slice(had, k + 1).map(({ w, v, bar }) => bar ? { w, v, bar, at } : { w, v, at })];
+      if (s.status === 'active') { s.lastSetAt = at; stopRest(s); }
+    }
+    render(); await saveSession(s);
+  },
   async 'rest-more'() { const s = current()[0], from = Math.max(Date.now(), +new Date(s.restUntil)); s.restUntil = new Date(from + 30000).toISOString(); s.restSec = Math.max(s.restSec, Math.ceil((from + 30000 - Date.now()) / 1000)); sound.ready(); render(); await saveSession(s); },
   async 'rest-skip'() { const s = current()[0]; stopRest(s); render(); await saveSession(s); },
   rest() {
@@ -504,6 +549,7 @@ const acts = {
     picker('Swap ' + exercise(i.ex).name, exercise(i.ex).group, async id => {
       const f = freshItem(id), same = f.unit === i.unit, w = lastLoad(id);
       Object.assign(i, { swappedFrom: i.swappedFrom || i.ex, ex: id, unit: f.unit, side: f.side, note: '', two: false, lb: false, sets: same ? i.sets.map(x => ({ v: x.v, w, done: false })) : f.sets, target: [] });
+      delete i.warm;
       await saveSession(s); render();
     }, i.ex);
   },
